@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عِطر ستوديو | إدارة تركيب العطور والمزامنة مع جوجل درايف</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Cairo للغة العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- تحميل أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- تحميل مكتبة Google Identity Services للمصادقة مع جوجل درايف -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        atelier: {
+                            dark: '#0A1612',
+                            card: '#11221C',
+                            hover: '#182F27',
+                            border: '#1F3A30',
+                            gold: '#D4AF37',
+                            goldLight: '#E5C76B',
+                            goldDark: '#AA8A24',
+                            cream: '#F5F2EB',
+                            muted: '#94A39E'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0A1612; }
+        ::-webkit-scrollbar-thumb { background: #1F3A30; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+        body { background-color: #0A1612; color: #F5F2EB; }
+        .gold-gradient { background: linear-gradient(135deg, #D4AF37 0%, #AA8A24 100%); }
+        .gold-text-gradient {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { opacity: 1; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden selection:bg-atelier-gold selection:text-atelier-dark">
+
+    <!-- شاشة قفل الدخول الخاصة بكلمة سر PIN لحماية التطبيق على الكمبيوتر والموبايل -->
+    <div id="pin-lock-screen" class="fixed inset-0 bg-atelier-dark/95 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-4">
+        <div class="bg-atelier-card border border-atelier-gold/40 rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center space-y-5">
+            <div class="w-14 h-14 rounded-2xl gold-gradient flex items-center justify-center text-atelier-dark mx-auto shadow-lg shadow-atelier-gold/20">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-extrabold text-white" id="pin-screen-title">قفل عِطر ستوديو الخاص</h2>
+                <p class="text-xs text-atelier-muted mt-1" id="pin-screen-subtitle">أدخل رمز المرور الخاص بك للوصول إلى مخزونك وتركيبتك</p>
+            </div>
+
+            <form onsubmit="handlePinSubmit(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="pin-input" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="••••" dir="ltr" class="w-full bg-atelier-dark border border-atelier-gold/40 rounded-2xl px-4 py-3 text-center text-2xl font-extrabold tracking-[0.4em] text-white focus:outline-none focus:border-atelier-gold">
+                    <p id="pin-error-msg" class="text-xs text-rose-400 font-bold mt-2 hidden">رمز المرور غير صحيح، حاول مرة أخرى</p>
+                </div>
+                <button type="submit" id="pin-submit-btn" class="w-full py-3 rounded-2xl gold-gradient text-atelier-dark font-extrabold text-sm hover:opacity-95 transition shadow-lg shadow-atelier-gold/20">
+                    فتح التطبيق
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نظام الإشعارات العائمة (بديل alert) -->
+    <div id="toast-container" class="fixed top-16 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- نافذة التأكيد المخصصة (بديل confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-atelier-card border border-atelier-gold/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 text-atelier-gold mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 id="confirm-title" class="text-lg font-bold">تأكيد العملية</h3>
+            </div>
+            <p id="confirm-message" class="text-atelier-cream/90 text-sm mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-atelier-hover text-atelier-muted hover:text-white transition text-sm font-semibold">إلغاء</button>
+                <button id="confirm-ok-btn" class="px-5 py-2 rounded-xl gold-gradient text-atelier-dark font-bold hover:opacity-90 transition text-sm">نعم، متابعة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشريط الجانبي (Sidebar) للكمبيوتر -->
+    <aside class="hidden md:flex flex-col w-72 bg-atelier-card border-l border-atelier-border min-h-screen sticky top-0 h-screen justify-between p-5 shrink-0">
+        <div>
+            <!-- الشعار -->
+            <div class="flex items-center gap-3 pb-5 border-b border-atelier-border">
+                <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-atelier-dark shadow-lg shadow-atelier-gold/20">
+                    <i data-lucide="flask-conical" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold gold-text-gradient tracking-wide">عِطر ستوديو</h1>
+                    <p class="text-xs text-atelier-muted">إدارة التركيبات والمزامنة السحابية</p>
+                </div>
+            </div>
+
+            <!-- قائمة التنقل -->
+            <nav class="mt-5 flex flex-col gap-1.5" id="desktop-nav">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all bg-atelier-gold/15 text-atelier-gold border border-atelier-gold/30">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>لوحة التحكم الرئيسية</span>
+                </button>
+                <button onclick="switchTab('calculator')" data-tab="calculator" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-atelier-muted hover:bg-atelier-hover hover:text-atelier-cream transition-all">
+                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                    <span>حاسبة التركيبات الذكية</span>
+                </button>
+                <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-atelier-muted hover:bg-atelier-hover hover:text-atelier-cream transition-all">
+                    <i data-lucide="package" class="w-5 h-5"></i>
+                    <span>إدارة المخزون والخامات</span>
+                </button>
+                <button onclick="switchTab('formulas')" data-tab="formulas" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-atelier-muted hover:bg-atelier-hover hover:text-atelier-cream transition-all">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span>دفتر التركيبات المحفوظة</span>
+                </button>
+                <button onclick="switchTab('sales')" data-tab="sales" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-atelier-muted hover:bg-atelier-hover hover:text-atelier-cream transition-all">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span>المبيعات وحساب الأرباح</span>
+                </button>
+                <button onclick="switchTab('ai')" data-tab="ai" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-atelier-muted hover:bg-atelier-hover hover:text-atelier-cream transition-all">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-atelier-gold"></i>
+                    <span>المساعد الذكي (AI)</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- حالة جوجل درايف والإعدادات في أسفل القائمة -->
+        <div class="pt-4 border-t border-atelier-border flex flex-col gap-2.5">
+            <button onclick="lockAppNow()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-atelier-dark border border-atelier-border hover:border-atelier-gold/50 text-xs font-bold text-atelier-cream transition">
+                <span class="flex items-center gap-2">
+                    <i data-lucide="lock" class="w-4 h-4 text-atelier-gold"></i>
+                    <span>قفل الشاشة الآن</span>
+                </span>
+                <span class="text-[10px] text-atelier-muted">PIN</span>
+            </button>
+            <button onclick="openSettingsModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-atelier-dark border border-atelier-border hover:border-atelier-gold/50 text-xs font-bold text-atelier-cream transition">
+                <span class="flex items-center gap-2">
+                    <i data-lucide="settings" class="w-4 h-4 text-atelier-gold"></i>
+                    <span>إعدادات الربط والنسخ</span>
+                </span>
+                <i data-lucide="chevron-left" class="w-4 h-4 text-atelier-muted"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- شريط المزامنة السحابية العلوي (Google Apps Script / Drive Sync Bar) -->
+        <header class="bg-atelier-card/95 backdrop-blur-md border-b border-atelier-border px-4 py-3 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- الشعار للموبايل -->
+                <div class="flex md:hidden items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg gold-gradient flex items-center justify-center text-atelier-dark">
+                        <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-base font-extrabold gold-text-gradient">عِطر ستوديو</span>
+                </div>
+
+                <!-- مؤشر حالة المزامنة مع جوجل درايف -->
+                <div class="flex items-center gap-2.5 bg-atelier-dark/90 border border-atelier-border px-3 py-1.5 rounded-xl">
+                    <span id="drive-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
+                    <div class="text-xs">
+                        <span id="drive-status-text" class="font-bold text-atelier-cream">حفظ محلي (غير مربوط برابط Apps Script)</span>
+                        <span id="drive-last-sync" class="text-[11px] text-atelier-muted block sm:inline sm:mr-2"></span>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم بالمزامنة وقفل الشاشة -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="drive-sync-now-btn" onclick="manualSyncScript()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 font-bold text-xs transition">
+                        <i data-lucide="refresh-cw" id="sync-icon" class="w-3.5 h-3.5"></i>
+                        <span>مزامنة الآن</span>
+                    </button>
+
+                    <button onclick="lockAppNow()" title="قفل التطبيق" class="flex md:hidden items-center gap-1 px-3 py-2 rounded-xl bg-atelier-hover border border-atelier-border text-atelier-cream hover:text-atelier-gold font-bold text-xs transition">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-atelier-gold"></i>
+                        <span>قفل</span>
+                    </button>
+
+                    <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-atelier-hover border border-atelier-gold/30 text-atelier-gold hover:bg-atelier-gold/15 font-bold text-xs transition">
+                        <i data-lucide="cloud-cog" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">إعدادات Apps Script و PIN</span>
+                        <span class="sm:hidden">الإعدادات</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- مساحة المحتوى المتغيرة -->
+        <main class="flex-1 p-4 md:p-8 pb-24 md:pb-8 max-w-7xl mx-auto w-full">
+
+            <!-- 1. قسم لوحة التحكم الرئيسية (Dashboard) -->
+            <section id="tab-dashboard" class="tab-section space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-white">لوحة التحكم الرئيسية</h2>
+                        <p class="text-sm text-atelier-muted mt-1">متابعة لحظية لقيمة مخزونك، تكاليف التشغيل، مبيعاتك، وأرباحك</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchTab('calculator')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl gold-gradient text-atelier-dark font-bold text-sm shadow-lg shadow-atelier-gold/15 hover:opacity-95 transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>تركيبة جديدة</span>
+                        </button>
+                        <button onclick="switchTab('sales')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-atelier-card border border-atelier-gold/40 text-atelier-gold font-bold text-sm hover:bg-atelier-hover transition">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            <span>تسجيل عملية بيع</span>
+                        </button>
+                        <button onclick="switchTab('inventory'); openInventoryModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-atelier-card border border-atelier-border text-atelier-cream font-semibold text-sm hover:bg-atelier-hover transition">
+                            <i data-lucide="package-plus" class="w-4 h-4"></i>
+                            <span>إضافة خامة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقات الإحصائيات الرئيسية -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold text-atelier-muted">قيمة المخزون المتبقي</span>
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="boxes" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-white" id="dash-remaining-value">0.00 ج.م</div>
+                        <p class="text-xs text-atelier-muted mt-2" id="dash-items-count">0 صنف في المخزن</p>
+                    </div>
+
+                    <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold text-atelier-muted">تكلفة المواد المستخدمة</span>
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                                <i data-lucide="droplets" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-white" id="dash-used-value">0.00 ج.م</div>
+                        <p class="text-xs text-atelier-muted mt-2">إجمالي الخامات المستهلكة</p>
+                    </div>
+
+                    <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold text-atelier-muted">إجمالي المبيعات (المباع)</span>
+                            <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                                <i data-lucide="banknote" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-white" id="dash-total-sales">0.00 ج.م</div>
+                        <p class="text-xs text-atelier-muted mt-2" id="dash-sales-count">0 زجاجة مباعة</p>
+                    </div>
+
+                    <div class="bg-atelier-card border border-atelier-gold/40 rounded-2xl p-5 shadow-lg shadow-atelier-gold/5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-atelier-gold">صافي الأرباح المحققة</span>
+                            <div class="w-9 h-9 rounded-xl bg-atelier-gold/15 text-atelier-gold flex items-center justify-center">
+                                <i data-lucide="award" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-extrabold gold-text-gradient" id="dash-net-profit">0.00 ج.م</div>
+                        <p class="text-xs text-emerald-400 mt-2 font-semibold" id="dash-profit-margin">متوسط هامش الربح: 0%</p>
+                    </div>
+                </div>
+
+                <!-- تنبيهات النواقص وتوزيع رأس المال -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5 lg:col-span-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-atelier-border">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="bell-ring" class="w-5 h-5 text-rose-400"></i>
+                                <h3 class="font-bold text-base text-white">تنبيهات نواقص المخزون</h3>
+                            </div>
+                            <span id="low-stock-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300">0</span>
+                        </div>
+                        <div id="dash-low-stock-list" class="space-y-3 flex-1 overflow-y-auto max-h-72"></div>
+                    </div>
+
+                    <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5 lg:col-span-2 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-atelier-border">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="pie-chart" class="w-5 h-5 text-atelier-gold"></i>
+                                    <h3 class="font-bold text-base text-white">توزيع رأس المال المتبقي في المخزون</h3>
+                                </div>
+                            </div>
+                            <div id="dash-category-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+                        </div>
+
+                        <div class="bg-atelier-dark/60 border border-atelier-border rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-atelier-gold/15 text-atelier-gold flex items-center justify-center shrink-0">
+                                    <i data-lucide="cloud" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">مزامنة بياناتك بين الموبايل والكمبيوتر</h4>
+                                    <p class="text-xs text-atelier-muted">سجّل الدخول بحساب جوجل في الشريط العلوي لحفظ ومزامنة كل تعديلاتك تلقائياً على Google Drive.</p>
+                                </div>
+                            </div>
+                            <button onclick="openSettingsModal()" class="px-4 py-2 rounded-xl bg-atelier-gold/20 text-atelier-gold hover:bg-atelier-gold hover:text-atelier-dark font-bold text-xs transition shrink-0">
+                                خطوات الربط
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. قسم حاسبة التركيبات الذكية (Formula Calculator) -->
+            <section id="tab-calculator" class="tab-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-white">حاسبة التركيبات الذكية</h2>
+                        <p class="text-sm text-atelier-muted mt-1">احسب النسب بدقة بالجرام والمللي، اعرف التكلفة الفعلية، واحفظ أو اخصم من المخزون فوراً</p>
+                    </div>
+                    <button onclick="resetCalculator()" class="px-4 py-2 rounded-xl bg-atelier-card border border-atelier-border text-atelier-muted hover:text-white text-xs font-semibold flex items-center gap-2 self-start">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>تصفير الحاسبة</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- مدخلات التركيبة -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5 space-y-4">
+                            <h3 class="font-bold text-base text-atelier-gold flex items-center gap-2">
+                                <i data-lucide="sliders" class="w-4 h-4"></i>
+                                <span>1. إعدادات الزجاجة والتركيز</span>
+                            </h3>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">اسم التركيبة / العطر</label>
+                                    <input type="text" id="calc-name" placeholder="مثال: ميكس الشتاء الملكي" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">نوع الزجاجة من المخزون</label>
+                                    <select id="calc-bottle-select" onchange="onBottleSelectChange()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold"></select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">حجم الزجاجة الكلي (مل)</label>
+                                    <input type="number" id="calc-volume" value="50" min="1" step="1" oninput="calculateFormula()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2 text-sm text-white font-bold focus:outline-none focus:border-atelier-gold">
+                                    <div class="flex gap-1.5 mt-1.5">
+                                        <button type="button" onclick="setCalcVolume(30)" class="px-2 py-0.5 rounded-lg bg-atelier-hover text-[11px] text-atelier-muted hover:text-white">30 مل</button>
+                                        <button type="button" onclick="setCalcVolume(50)" class="px-2 py-0.5 rounded-lg bg-atelier-hover text-[11px] text-atelier-muted hover:text-white">50 مل</button>
+                                        <button type="button" onclick="setCalcVolume(100)" class="px-2 py-0.5 rounded-lg bg-atelier-hover text-[11px] text-atelier-muted hover:text-white">100 مل</button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">نسبة الزيت العطري (%)</label>
+                                    <input type="number" id="calc-oil-pct" value="25" min="1" max="100" step="0.5" oninput="calculateFormula()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2 text-sm text-white font-bold focus:outline-none focus:border-atelier-gold">
+                                    <div class="flex gap-1.5 mt-1.5">
+                                        <button type="button" onclick="setOilPct(20)" class="px-2 py-0.5 rounded-lg bg-atelier-hover text-[11px] text-atelier-muted hover:text-white">20% EDP</button>
+                                        <button type="button" onclick="setOilPct(30)" class="px-2 py-0.5 rounded-lg bg-atelier-hover text-[11px] text-atelier-muted hover:text-white">30% Extrait</button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">عدد الزجاجات للتصنيع</label>
+                                    <input type="number" id="calc-qty" value="1" min="1" step="1" oninput="calculateFormula()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2 text-sm text-white font-bold focus:outline-none focus:border-atelier-gold">
+                                    <p class="text-[11px] text-atelier-muted mt-1.5">لحساب دفعة كاملة</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- الزيوت العطرية -->
+                        <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-base text-atelier-gold flex items-center gap-2">
+                                    <i data-lucide="droplet" class="w-4 h-4"></i>
+                                    <span>2. الزيوت العطرية الداخلة في التركيبة</span>
+                                </h3>
+                                <button type="button" onclick="addCalcOilRow()" class="px-3 py-1.5 rounded-xl bg-atelier-gold/15 text-atelier-gold hover:bg-atelier-gold hover:text-atelier-dark text-xs font-bold transition flex items-center gap-1">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>إضافة زيت للدمج</span>
+                                </button>
+                            </div>
+
+                            <div id="calc-oils-container" class="space-y-3"></div>
+
+                            <div class="flex items-center justify-between text-xs pt-2 border-t border-atelier-border">
+                                <span class="text-atelier-muted">مجموع نسب تقسيم الزيوت (يجب أن يساوي 100%):</span>
+                                <span id="calc-oils-share-total" class="font-bold text-emerald-400">100%</span>
+                            </div>
+                        </div>
+
+                        <!-- المثبتات والكحول -->
+                        <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5 space-y-4">
+                            <h3 class="font-bold text-base text-atelier-gold flex items-center gap-2">
+                                <i data-lucide="flask-round" class="w-4 h-4"></i>
+                                <span>3. المثبتات والكحول</span>
+                            </h3>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">المثبت / الإضافة</label>
+                                    <select id="calc-fixative-select" onchange="calculateFormula()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">نسبة المثبت من إجمالي الزجاجة (%)</label>
+                                    <input type="number" id="calc-fixative-pct" value="2" min="0" max="30" step="0.5" oninput="calculateFormula()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-atelier-gold">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3 bg-atelier-dark/70 p-3 rounded-xl border border-atelier-border">
+                                <input type="checkbox" id="calc-deduct-fixative-from-oil" onchange="calculateFormula()" class="w-4 h-4 accent-atelier-gold rounded cursor-pointer">
+                                <label for="calc-deduct-fixative-from-oil" class="text-xs text-atelier-cream cursor-pointer select-none">
+                                    خصم نسبة المثبت من نسبة الزيت العطري (بحيث يظل مجموع العطر + المثبت = نسبة التركيز المحددة)
+                                </label>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">نوع الكحول / المذيب</label>
+                                    <select id="calc-alcohol-select" onchange="calculateFormula()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-atelier-muted mb-1.5">مدة التعتيق المقترحة (أيام)</label>
+                                    <input type="number" id="calc-maceration-days" value="15" min="0" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ملخص التكلفة والربح -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div class="bg-atelier-card border border-atelier-gold/40 rounded-2xl p-6 sticky top-20 space-y-5 shadow-xl">
+                            <div class="flex items-center justify-between border-b border-atelier-border pb-4">
+                                <div>
+                                    <h3 class="text-lg font-extrabold text-white">ملخص التركيبة والتكلفة</h3>
+                                    <p class="text-xs text-atelier-muted">حساب دقيق للزجاجة الواحدة وللإجمالي</p>
+                                </div>
+                                <span id="calc-alcohol-pct-badge" class="px-3 py-1 rounded-full bg-atelier-gold/15 text-atelier-gold text-xs font-bold">كحول: 73%</span>
+                            </div>
+
+                            <div class="space-y-2.5" id="calc-breakdown-list"></div>
+
+                            <div class="bg-atelier-dark rounded-xl p-4 border border-atelier-border space-y-2">
+                                <div class="flex justify-between text-xs text-atelier-muted">
+                                    <span>تكلفة الزجاجة الواحدة (شاملة الخامات والزجاجة):</span>
+                                    <span id="calc-unit-cost" class="font-bold text-white text-sm">0.00 ج.م</span>
+                                </div>
+                                <div class="flex justify-between text-xs text-atelier-muted">
+                                    <span>إجمالي تكلفة الدفعة (عدد <span id="calc-batch-qty-label">1</span>):</span>
+                                    <span id="calc-total-cost" class="font-bold text-amber-400 text-sm">0.00 ج.م</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 pt-1">
+                                <div>
+                                    <label class="block text-xs font-bold text-atelier-gold mb-1.5">سعر البيع المقترح للزجاجة (ج.م)</label>
+                                    <input type="number" id="calc-selling-price" value="250" min="0" step="5" oninput="calculateFormula()" class="w-full bg-atelier-dark border border-atelier-gold/50 rounded-xl px-4 py-2.5 text-base font-extrabold text-white focus:outline-none focus:border-atelier-gold">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3">
+                                        <span class="text-[11px] text-emerald-300 block">صافي ربح الزجاجة</span>
+                                        <span id="calc-unit-profit" class="text-lg font-extrabold text-emerald-400">0.00 ج.م</span>
+                                    </div>
+                                    <div class="bg-atelier-gold/10 border border-atelier-gold/30 rounded-xl p-3">
+                                        <span class="text-[11px] text-atelier-goldLight block">هامش الربح</span>
+                                        <span id="calc-profit-margin" class="text-lg font-extrabold text-atelier-gold">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                <button type="button" onclick="saveFormulaOnly()" class="w-full py-3 px-4 rounded-xl bg-atelier-hover border border-atelier-gold/40 text-atelier-gold hover:bg-atelier-gold/15 font-bold text-xs flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                                    <span>حفظ في الدفتر فقط</span>
+                                </button>
+                                <button type="button" onclick="produceAndDeduct()" class="w-full py-3 px-4 rounded-xl gold-gradient text-atelier-dark hover:opacity-95 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-atelier-gold/20 transition">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span>تصنيع وخصم من المخزون</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. قسم إدارة المخزون والمواد الخام (Inventory) -->
+            <section id="tab-inventory" class="tab-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-white">إدارة المخزون والمواد الخام</h2>
+                        <p class="text-sm text-atelier-muted mt-1">متابعة دقيقة للكميات الأصلية والمستخدمة والمتبقية وقيمتها المالية</p>
+                    </div>
+                    <button onclick="openInventoryModal()" class="px-5 py-2.5 rounded-xl gold-gradient text-atelier-dark font-bold text-sm flex items-center gap-2 self-start shadow-lg shadow-atelier-gold/15 hover:opacity-95 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>إضافة خامة جديدة</span>
+                    </button>
+                </div>
+
+                <div class="bg-atelier-card border border-atelier-border rounded-2xl p-4 flex flex-col md:flex-row gap-3 justify-between">
+                    <div class="flex flex-wrap gap-2" id="inventory-category-tabs">
+                        <button onclick="filterInventory('all')" data-cat="all" class="inv-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-atelier-gold text-atelier-dark transition">الكل</button>
+                        <button onclick="filterInventory('oil')" data-cat="oil" class="inv-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-atelier-dark text-atelier-muted hover:text-white transition">زيوت عطرية</button>
+                        <button onclick="filterInventory('alcohol')" data-cat="alcohol" class="inv-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-atelier-dark text-atelier-muted hover:text-white transition">كحول ومذيبات</button>
+                        <button onclick="filterInventory('fixative')" data-cat="fixative" class="inv-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-atelier-dark text-atelier-muted hover:text-white transition">مثبتات وإضافات</button>
+                        <button onclick="filterInventory('bottle')" data-cat="bottle" class="inv-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-atelier-dark text-atelier-muted hover:text-white transition">زجاجات وتغليف</button>
+                    </div>
+                    <div class="relative w-full md:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-atelier-muted absolute right-3.5 top-3"></i>
+                        <input type="text" id="inventory-search" oninput="renderInventory()" placeholder="ابحث باسم الزيت أو الخامة..." class="w-full bg-atelier-dark border border-atelier-border rounded-xl pr-10 pl-3.5 py-2 text-xs text-white focus:outline-none focus:border-atelier-gold">
+                    </div>
+                </div>
+
+                <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- 4. قسم دفتر التركيبات المحفوظة (Saved Formulas) -->
+            <section id="tab-formulas" class="tab-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-white">دفتر التركيبات المحفوظة</h2>
+                        <p class="text-sm text-atelier-muted mt-1">خلطاتك السرية بنسبها الدقيقة وتكلفتها وجاهزيتها للتصنيع أو البيع</p>
+                    </div>
+                    <div class="relative w-full sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-atelier-muted absolute right-3.5 top-3"></i>
+                        <input type="text" id="formulas-search" oninput="renderFormulas()" placeholder="ابحث في تركيباتك..." class="w-full bg-atelier-card border border-atelier-border rounded-xl pr-10 pl-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-atelier-gold">
+                    </div>
+                </div>
+
+                <div id="formulas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </section>
+
+            <!-- 5. قسم المبيعات وحساب الأرباح (Sales & Profits) -->
+            <section id="tab-sales" class="tab-section hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white">المبيعات وحساب الأرباح</h2>
+                    <p class="text-sm text-atelier-muted mt-1">سجل مبيعاتك، اخصم الخامات تلقائياً، وتابع صافي أرباحك بدقة</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-atelier-card border border-atelier-border rounded-2xl p-5 space-y-4 h-fit">
+                        <h3 class="font-bold text-base text-atelier-gold flex items-center gap-2 border-b border-atelier-border pb-3">
+                            <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
+                            <span>تسجيل عملية بيع جديدة</span>
+                        </h3>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-atelier-muted mb-1.5">اختر التركيبة المباعة</label>
+                            <select id="sale-formula-select" onchange="onSaleFormulaChange()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold"></select>
+                        </div>
+
+                        <div id="sale-custom-fields" class="hidden space-y-3 bg-atelier-dark/60 p-3.5 rounded-xl border border-atelier-border">
+                            <div>
+                                <label class="block text-xs font-semibold text-atelier-muted mb-1">اسم المنتج / العطر المباع</label>
+                                <input type="text" id="sale-custom-name" placeholder="مثال: عطر عود ملكي 50 مل" class="w-full bg-atelier-card border border-atelier-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-atelier-gold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-atelier-muted mb-1">تكلفة الزجاجة الواحدة (ج.م)</label>
+                                <input type="number" id="sale-custom-cost" value="80" min="0" oninput="updateSalePreview()" class="w-full bg-atelier-card border border-atelier-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-atelier-gold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-atelier-muted mb-1.5">الكمية المباعة (زجاجة)</label>
+                                <input type="number" id="sale-qty" value="1" min="1" oninput="updateSalePreview()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-atelier-gold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-atelier-muted mb-1.5">سعر بيع الزجاجة (ج.م)</label>
+                                <input type="number" id="sale-unit-price" value="250" min="0" oninput="updateSalePreview()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-atelier-gold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-atelier-muted mb-1.5">اسم العميل (اختياري)</label>
+                            <input type="text" id="sale-customer" placeholder="مثال: أ. محمود / طلب أونلاين" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                        </div>
+
+                        <div id="sale-deduct-wrapper" class="flex items-center gap-2.5 bg-atelier-dark/70 p-3 rounded-xl border border-atelier-border">
+                            <input type="checkbox" id="sale-deduct-stock" checked class="w-4 h-4 accent-atelier-gold rounded cursor-pointer">
+                            <label for="sale-deduct-stock" class="text-xs text-atelier-cream cursor-pointer">
+                                خصم خامات التركيبة تلقائياً من المخزون عند تسجيل البيع
+                            </label>
+                        </div>
+
+                        <div class="bg-atelier-dark rounded-xl p-3.5 border border-atelier-gold/30 space-y-1.5 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-atelier-muted">إجمالي سعر البيع:</span>
+                                <span id="sale-preview-revenue" class="font-bold text-white">0.00 ج.م</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-atelier-muted">إجمالي التكلفة:</span>
+                                <span id="sale-preview-cost" class="font-bold text-amber-400">0.00 ج.م</span>
+                            </div>
+                            <div class="flex justify-between pt-1.5 border-t border-atelier-border">
+                                <span class="font-bold text-atelier-gold">صافي ربح العملية:</span>
+                                <span id="sale-preview-profit" class="font-extrabold text-emerald-400 text-sm">0.00 ج.م</span>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="recordSale()" class="w-full py-3 rounded-xl gold-gradient text-atelier-dark font-extrabold text-sm hover:opacity-95 transition shadow-lg shadow-atelier-gold/15">
+                            تأكيد وتسجيل عملية البيع
+                        </button>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-atelier-card border border-atelier-border rounded-2xl p-5 flex flex-col">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-atelier-border">
+                            <h3 class="font-bold text-base text-white">سجل المبيعات والأرباح</h3>
+                            <span id="sales-total-badge" class="text-xs font-bold text-atelier-gold bg-atelier-gold/15 px-3 py-1 rounded-full">0 عملية</span>
+                        </div>
+                        <div id="sales-list" class="space-y-3 overflow-y-auto max-h-[550px]"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. قسم المساعد الذكي (AI Perfume Assistant) -->
+            <section id="tab-ai" class="tab-section hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-white flex items-center gap-2">
+                            <span>خبير العطور والحسابات الذكي</span>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-atelier-gold/20 text-atelier-gold font-bold">Smart AI</span>
+                        </h2>
+                        <p class="text-sm text-atelier-muted mt-1">مربوط لحظياً بمخزونك وأسعارك وتركيبتك المحفوظة لمساعدتك في الحسابات والدمج والتسعير</p>
+                    </div>
+                    <button onclick="clearChat()" class="px-3.5 py-2 rounded-xl bg-atelier-card border border-atelier-border text-xs text-atelier-muted hover:text-white self-start">
+                        مسح المحادثة
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="sendQuickPrompt('اقترحلي تركيبة عطرية فخمة بالجرام والمللي من الزيوت المتاحة في مخزوني حالياً مع حساب التكلفة وسعر البيع المقترح.')" class="text-xs bg-atelier-card hover:bg-atelier-hover border border-atelier-gold/30 text-atelier-cream px-3 py-2 rounded-xl transition text-right">
+                        ✨ اقترح تركيبة من مخزوني الحالي
+                    </button>
+                    <button onclick="sendQuickPrompt('عندي طلبية 10 زجاجات حجم 50 مل بتركيز 25% زيت و 2% أمبروكسان، احسبلي الكميات الإجمالية وهل المخزون يكفي؟')" class="text-xs bg-atelier-card hover:bg-atelier-hover border border-atelier-border text-atelier-cream px-3 py-2 rounded-xl transition text-right">
+                        🧮 احسب طلبية 10 زجاجات وتوفر المخزون
+                    </button>
+                    <button onclick="sendQuickPrompt('حلل مخزوني الحالي وقولي إيه أكتر خامات قربت تخلص وإيه نصايحك لزيادة هامش الربح؟')" class="text-xs bg-atelier-card hover:bg-atelier-hover border border-atelier-border text-atelier-cream px-3 py-2 rounded-xl transition text-right">
+                        📊 تحليل المخزون والأرباح
+                    </button>
+                </div>
+
+                <div class="bg-atelier-card border border-atelier-border rounded-2xl flex flex-col h-[480px] overflow-hidden shadow-xl">
+                    <div id="ai-chat-messages" class="flex-1 p-4 md:p-6 overflow-y-auto space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-atelier-dark shrink-0 mt-1">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div class="bg-atelier-dark border border-atelier-border rounded-2xl rounded-tr-none p-4 max-w-2xl text-sm leading-relaxed text-atelier-cream">
+                                أهلاً بك في <strong class="text-atelier-gold">عِطر ستوديو</strong>! أنا مساعدك الذكي المتخصص في تركيب العطور وحساباتها. 
+                                أنا مطّلع على <strong class="text-atelier-gold">مخزونك الحالي وأسعار خاماتك وتركيباتك المحفوظة</strong>. 
+                                اسألني عن أي نسب بالجرام أو المللي، أو اطلب مني اقتراح دمج زيوت أو فحص كفاية المخزون لأي طلبية!
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleChatSubmit(event)" class="p-3 md:p-4 bg-atelier-dark border-t border-atelier-border flex gap-2">
+                        <input type="text" id="ai-chat-input" placeholder="اكتب سؤالك هنا... (مثال: عايز أعمل 10 زجاجات 50 مل بتركيز 25%)" class="flex-1 bg-atelier-card border border-atelier-border rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                        <button type="submit" id="ai-send-btn" class="px-5 py-3 rounded-xl gold-gradient text-atelier-dark font-extrabold text-sm hover:opacity-95 transition flex items-center gap-2 shrink-0">
+                            <span>إرسال</span>
+                            <i data-lucide="send" class="w-4 h-4 rotate-180"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- شريط التنقل السفلي للموبايل -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-atelier-card/95 backdrop-blur-md border-t border-atelier-border z-40 flex justify-around py-2 px-1" id="mobile-nav">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn active flex flex-col items-center gap-1 p-1.5 text-atelier-gold">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold">الرئيسية</span>
+        </button>
+        <button onclick="switchTab('calculator')" data-tab="calculator" class="mob-nav-btn flex flex-col items-center gap-1 p-1.5 text-atelier-muted">
+            <i data-lucide="calculator" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">الحاسبة</span>
+        </button>
+        <button onclick="switchTab('inventory')" data-tab="inventory" class="mob-nav-btn flex flex-col items-center gap-1 p-1.5 text-atelier-muted">
+            <i data-lucide="package" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">المخزون</span>
+        </button>
+        <button onclick="switchTab('formulas')" data-tab="formulas" class="mob-nav-btn flex flex-col items-center gap-1 p-1.5 text-atelier-muted">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">الدفتر</span>
+        </button>
+        <button onclick="switchTab('sales')" data-tab="sales" class="mob-nav-btn flex flex-col items-center gap-1 p-1.5 text-atelier-muted">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+    <!-- نافذة إعدادات الربط مع Google Apps Script وقفل PIN والنسخ الاحتياطي -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-atelier-card border border-atelier-gold/40 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-atelier-border pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-atelier-dark">
+                        <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-white">إعدادات المزامنة وحماية الدخول (PIN)</h3>
+                        <p class="text-xs text-atelier-muted">اربط بحسابك على Google Drive عبر رابط Apps Script واضبط رمز الدخول الخاص بك</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="text-atelier-muted hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 1. رابط Google Apps Script Web App (/exec) -->
+            <div class="space-y-3 bg-atelier-dark/70 p-4 rounded-xl border border-atelier-border">
+                <label class="block text-xs font-bold text-atelier-gold">1. رابط Google Apps Script Web App (ينتهي بـ /exec)</label>
+                <input type="url" id="settings-script-url" dir="ltr" placeholder="https://script.google.com/macros/s/AKfy.../exec" class="w-full bg-atelier-card border border-atelier-border rounded-xl px-3.5 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-atelier-gold">
+                <p class="text-[11px] text-atelier-muted leading-relaxed">
+                    يقوم السكربت بقراءة وحفظ ملف <code class="text-atelier-gold">perfume_atelier_data.json</code> تلقائياً داخل Google Drive بحسابك عند فتح التطبيق وعند أي تعديل، مع الاحتفاظ بنسخة محلية احتياطية دائماً.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="saveSettings()" class="px-5 py-2 rounded-xl gold-gradient text-atelier-dark font-extrabold text-xs hover:opacity-95 transition">
+                        حفظ ومزامنة الآن
+                    </button>
+                    <button type="button" onclick="manualSyncScript()" class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs hover:bg-emerald-500/30 transition">
+                        اختبار المزامنة الآن
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. إعداد وتغيير رمز المرور الخاص (PIN Lock) -->
+            <div class="space-y-3 bg-atelier-dark/70 p-4 rounded-xl border border-atelier-border">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-bold text-atelier-gold">2. قفل الدخول بكلمة سر / رمز PIN</label>
+                    <label class="flex items-center gap-2 text-xs text-atelier-cream cursor-pointer select-none">
+                        <input type="checkbox" id="settings-pin-enabled" class="w-4 h-4 accent-atelier-gold rounded">
+                        <span>تفعيل القفل</span>
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] text-atelier-muted mb-1">رمز PIN الجديد (4 أرقام أو أكثر)</label>
+                        <input type="password" id="settings-pin-code" inputmode="numeric" maxlength="10" dir="ltr" placeholder="مثال: 1234" class="w-full bg-atelier-card border border-atelier-border rounded-xl px-3.5 py-2 text-sm text-white font-mono tracking-widest focus:outline-none focus:border-atelier-gold">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="button" onclick="saveSettings()" class="w-full py-2 px-4 rounded-xl bg-atelier-hover border border-atelier-gold/40 text-atelier-gold hover:bg-atelier-gold/15 font-bold text-xs transition">
+                            حفظ رمز PIN
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. مفتاح Gemini اختياري -->
+            <div class="space-y-2 bg-atelier-dark/70 p-4 rounded-xl border border-atelier-border">
+                <label class="block text-xs font-bold text-atelier-cream">3. مفتاح Gemini API للمساعد الذكي (اختياري)</label>
+                <p class="text-[11px] text-atelier-muted">المساعد الذكي يعمل تلقائياً لحساب الطلبات والمخزون، ويمكنك إضافة مفتاح Gemini لإجابات أوسع.</p>
+                <input type="password" id="settings-gemini-key" dir="ltr" placeholder="AIzaSy..." class="w-full bg-atelier-card border border-atelier-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-atelier-gold">
+            </div>
+
+            <!-- النسخ الاحتياطي اليدوي وإدارة البيانات -->
+            <div class="pt-2 border-t border-atelier-border flex flex-wrap items-center justify-between gap-3">
+                <div class="flex gap-2">
+                    <button type="button" onclick="exportBackup()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-atelier-hover text-xs font-bold text-atelier-cream hover:text-atelier-gold transition">
+                        <i data-lucide="download" class="w-4 h-4 text-atelier-gold"></i>
+                        <span>تصدير ملف JSON</span>
+                    </button>
+                    <label class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-atelier-hover text-xs font-bold text-atelier-cream hover:text-atelier-gold transition cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4 text-atelier-gold"></i>
+                        <span>استيراد ملف JSON</span>
+                        <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                    </label>
+                </div>
+                <button type="button" onclick="clearDemoData()" class="text-xs text-rose-400 hover:text-rose-300 font-bold underline">
+                    تصفير البيانات الافتراضية
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة / تعديل خامة في المخزون -->
+    <div id="inventory-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-atelier-card border border-atelier-gold/30 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-atelier-border pb-3">
+                <h3 id="inv-modal-title" class="text-lg font-extrabold text-white">إضافة خامة جديدة للمخزون</h3>
+                <button onclick="closeInventoryModal()" class="text-atelier-muted hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="inventory-form" onsubmit="saveInventoryItem(event)" class="space-y-4">
+                <input type="hidden" id="inv-id">
+                
+                <div>
+                    <label class="block text-xs font-semibold text-atelier-muted mb-1">اسم الخامة / الزيت / الزجاجة</label>
+                    <input type="text" id="inv-name" required placeholder="مثال: زيت Sauvage Elixir أو زجاجة 50 مل" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-atelier-muted mb-1">الفئة</label>
+                        <select id="inv-category" onchange="onInvCategoryChange()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                            <option value="oil">زيوت عطرية</option>
+                            <option value="alcohol">كحول ومذيبات</option>
+                            <option value="fixative">مثبتات وإضافات</option>
+                            <option value="bottle">زجاجات وتغليف</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-atelier-muted mb-1">وحدة القياس</label>
+                        <select id="inv-unit" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                            <option value="جرام">جرام (g)</option>
+                            <option value="مللي">مللي (ml)</option>
+                            <option value="قطعة">قطعة (زجاجة)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="inv-bottle-cap-wrapper" class="hidden">
+                    <label class="block text-xs font-semibold text-atelier-muted mb-1">سعة الزجاجة بالمللي (لربطها تلقائياً بالحاسبة)</label>
+                    <input type="number" id="inv-bottle-capacity" value="50" min="1" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-atelier-muted mb-1">الكمية الأصلية المشتراة</label>
+                        <input type="number" id="inv-initial-qty" required min="0.1" step="0.1" oninput="calcUnitCostFromTotal()" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-atelier-muted mb-1">الكمية المستخدمة سابقاً</label>
+                        <input type="number" id="inv-used-qty" value="0" min="0" step="0.1" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 bg-atelier-dark/60 p-3 rounded-xl border border-atelier-border">
+                    <div>
+                        <label class="block text-xs font-semibold text-atelier-muted mb-1">إجمالي سعر الشراء (ج.م)</label>
+                        <input type="number" id="inv-total-purchase-price" min="0" step="0.5" oninput="calcUnitCostFromTotal()" placeholder="اختياري لحساب سعر الوحدة" class="w-full bg-atelier-card border border-atelier-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-atelier-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-atelier-gold mb-1">سعر الوحدة الواحدة (ج.م)</label>
+                        <input type="number" id="inv-unit-price" required min="0" step="0.01" class="w-full bg-atelier-card border border-atelier-gold/50 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-atelier-gold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-atelier-muted mb-1">حد التنبيه للنواقص (ينبهك عندما يقل المتبقي عن)</label>
+                    <input type="number" id="inv-min-alert" value="20" min="0" step="1" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeInventoryModal()" class="px-4 py-2.5 rounded-xl bg-atelier-hover text-atelier-muted hover:text-white text-xs font-bold">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl gold-gradient text-atelier-dark font-extrabold text-xs">حفظ في المخزون</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إعادة التعبئة (Restock) -->
+    <div id="restock-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-atelier-card border border-atelier-gold/30 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 class="text-lg font-extrabold text-white">إعادة تعبئة المخزون (Restock)</h3>
+            <p id="restock-item-name" class="text-sm text-atelier-gold font-bold"></p>
+            <input type="hidden" id="restock-item-id">
+            <div>
+                <label class="block text-xs font-semibold text-atelier-muted mb-1.5">الكمية المضافة الجديدة</label>
+                <input type="number" id="restock-add-qty" min="0.1" step="0.1" value="100" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-atelier-gold">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-atelier-muted mb-1.5">تحديث سعر الوحدة (ج.م) - اختياري</label>
+                <input type="number" id="restock-new-price" min="0" step="0.01" class="w-full bg-atelier-dark border border-atelier-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-atelier-gold">
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeRestockModal()" class="px-4 py-2 rounded-xl bg-atelier-hover text-atelier-muted text-xs font-bold">إلغاء</button>
+                <button onclick="confirmRestock()" class="px-5 py-2 rounded-xl gold-gradient text-atelier-dark font-extrabold text-xs">إضافة للمخزون</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. إدارة الحالة والمفاتيح (State & Config)
+        // ==========================================
+        const STORAGE_KEY = 'perfume_atelier_pro_v2';
+        const CONFIG_KEY = 'perfume_atelier_cloud_config_v2';
+        const LEGACY_CONFIG_KEY = 'perfume_atelier_cloud_config_v1';
+
+        const defaultData = {
+            updatedAt: Date.now(),
+            inventory: [
+                { id: 'oil-1', name: 'زيت Le Male Elixir', category: 'oil', unit: 'جرام', initialQty: 250, usedQty: 45, unitPrice: 4.5, minAlert: 50 },
+                { id: 'oil-2', name: 'زيت Stronger With You Intensely', category: 'oil', unit: 'جرام', initialQty: 250, usedQty: 30, unitPrice: 4.2, minAlert: 50 },
+                { id: 'oil-3', name: 'زيت The Rebel', category: 'oil', unit: 'جرام', initialQty: 150, usedQty: 15, unitPrice: 5.0, minAlert: 30 },
+                { id: 'fix-1', name: 'أمبروكسان (Ambroxan)', category: 'fixative', unit: 'جرام', initialQty: 100, usedQty: 12, unitPrice: 6.0, minAlert: 20 },
+                { id: 'fix-2', name: 'إيزو إي سوبر (Iso E Super)', category: 'fixative', unit: 'جرام', initialQty: 100, usedQty: 10, unitPrice: 5.5, minAlert: 20 },
+                { id: 'fix-3', name: 'مسك أبيض (White Musk)', category: 'fixative', unit: 'جرام', initialQty: 100, usedQty: 8, unitPrice: 4.0, minAlert: 20 },
+                { id: 'alc-1', name: 'كحول إيثيلي نقي 96%', category: 'alcohol', unit: 'مللي', initialQty: 2000, usedQty: 450, unitPrice: 0.15, minAlert: 300 },
+                { id: 'bot-1', name: 'زجاجة فاخرة 50 مل كبس', category: 'bottle', unit: 'قطعة', capacity: 50, initialQty: 40, usedQty: 8, unitPrice: 22.0, minAlert: 10 },
+                { id: 'bot-2', name: 'زجاجة ملكية 100 مل', category: 'bottle', unit: 'قطعة', capacity: 100, initialQty: 25, usedQty: 3, unitPrice: 30.0, minAlert: 5 }
+            ],
+            formulas: [
+                {
+                    id: 'form-1',
+                    name: 'إليكسير الانتينس (ميكس شتوي)',
+                    volume: 50,
+                    oilPct: 28,
+                    fixativePct: 2,
+                    deductFixativeFromOil: false,
+                    oils: [
+                        { itemId: 'oil-1', share: 60 },
+                        { itemId: 'oil-2', share: 40 }
+                    ],
+                    fixativeId: 'fix-1',
+                    alcoholId: 'alc-1',
+                    bottleId: 'bot-1',
+                    macerationDays: 15,
+                    sellingPrice: 260,
+                    createdAt: new Date().toLocaleDateString('ar-EG')
+                }
+            ],
+            sales: [
+                {
+                    id: 'sale-1',
+                    formulaId: 'form-1',
+                    itemName: 'إليكسير الانتينس (ميكس شتوي) - 50 مل',
+                    qty: 2,
+                    unitCost: 89.38,
+                    unitPrice: 260,
+                    totalRevenue: 520,
+                    totalCost: 178.76,
+                    netProfit: 341.24,
+                    customer: 'عميل مميز',
+                    date: new Date().toLocaleDateString('ar-EG')
+                }
+            ]
+        };
+
+        let appState = loadState();
+        let cloudConfig = loadConfig();
+        let currentInvFilter = 'all';
+        let calcOilsState = [];
+        let syncDebounceTimer = null;
+        let isUnlockedSession = false;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) { console.error(e); }
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(CONFIG_KEY);
+                if (saved) return JSON.parse(saved);
+                const legacy = localStorage.getItem(LEGACY_CONFIG_KEY);
+                if (legacy) {
+                    const parsedLegacy = JSON.parse(legacy);
+                    return {
+                        scriptUrl: '',
+                        geminiApiKey: parsedLegacy.geminiApiKey || '',
+                        pinEnabled: false,
+                        pinCode: ''
+                    };
+                }
+            } catch (e) { console.error(e); }
+            return {
+                scriptUrl: '',
+                geminiApiKey: '',
+                pinEnabled: false,
+                pinCode: ''
+            };
+        }
+
+        function persistConfig() {
+            localStorage.setItem(CONFIG_KEY, JSON.stringify(cloudConfig));
+        }
+
+        function saveState(skipCloudPush = false) {
+            try {
+                appState.updatedAt = Date.now();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                refreshAllViews();
+
+                // مزامنة تلقائية مع Google Drive عبر رابط Google Apps Script (/exec)
+                if (!skipCloudPush && cloudConfig.scriptUrl) {
+                    scheduleScriptAutoSave();
+                }
+            } catch (e) {
+                showToast('حدث خطأ أثناء حفظ البيانات محلياً', 'error');
+            }
+        }
+
+        // ==========================================
+        // 1.5 نظام قفل الدخول بكلمة سر PIN Lock
+        // ==========================================
+        function evaluatePinLockOnStartup() {
+            if (cloudConfig.pinEnabled && cloudConfig.pinCode && !isUnlockedSession) {
+                showPinLockScreen();
+            } else {
+                hidePinLockScreen();
+            }
+        }
+
+        function showPinLockScreen() {
+            const screen = document.getElementById('pin-lock-screen');
+            const input = document.getElementById('pin-input');
+            const errMsg = document.getElementById('pin-error-msg');
+            errMsg.classList.add('hidden');
+            input.value = '';
+            screen.classList.remove('hidden');
+            screen.classList.add('flex');
+            lucide.createIcons();
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function hidePinLockScreen() {
+            const screen = document.getElementById('pin-lock-screen');
+            screen.classList.add('hidden');
+            screen.classList.remove('flex');
+        }
+
+        function handlePinSubmit(e) {
+            e.preventDefault();
+            const entered = document.getElementById('pin-input').value.trim();
+            const errMsg = document.getElementById('pin-error-msg');
+
+            if (entered === String(cloudConfig.pinCode).trim()) {
+                isUnlockedSession = true;
+                errMsg.classList.add('hidden');
+                hidePinLockScreen();
+                showToast('تم فتح التطبيق بنجاح');
+                if (cloudConfig.scriptUrl) {
+                    pullFromScriptIfNewer();
+                }
+            } else {
+                errMsg.classList.remove('hidden');
+                document.getElementById('pin-input').select();
+            }
+        }
+
+        function lockAppNow() {
+            if (!cloudConfig.pinEnabled || !cloudConfig.pinCode) {
+                openSettingsModal();
+                showToast('يرجى تفعيل قفل PIN وإدخال رمز مرور أولاً من الإعدادات', 'warning');
+                return;
+            }
+            isUnlockedSession = false;
+            showPinLockScreen();
+        }
+
+        // ==========================================
+        // 2. المزامنة عبر Google Apps Script Web App (/exec)
+        // ==========================================
+        function updateScriptSyncUI(status, detailText = '') {
+            const dot = document.getElementById('drive-status-dot');
+            const text = document.getElementById('drive-status-text');
+            const lastSync = document.getElementById('drive-last-sync');
+            const syncIcon = document.getElementById('sync-icon');
+
+            if (!cloudConfig.scriptUrl) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0';
+                text.textContent = 'حفظ محلي (أضف رابط Apps Script للمزامنة)';
+                lastSync.textContent = '';
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+                return;
+            }
+
+            if (status === 'syncing') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0';
+                text.textContent = 'جاري المزامنة مع Google Drive...';
+                if (syncIcon) syncIcon.classList.add('animate-spin');
+            } else if (status === 'synced') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+                text.textContent = 'متصل ومُزامَن مع Google Drive';
+                const timeStr = detailText || new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                lastSync.textContent = `(آخر مزامنة: ${timeStr})`;
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+            } else if (status === 'error') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+                text.textContent = 'تعذرت المزامنة (محفوظ محلياً)';
+                lastSync.textContent = detailText;
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        async function pullFromScriptIfNewer() {
+            const url = (cloudConfig.scriptUrl || '').trim();
+            if (!url) {
+                updateScriptSyncUI('disconnected');
+                return;
+            }
+
+            updateScriptSyncUI('syncing');
+            try {
+                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                if (!res.ok) throw new Error('Network response not ok');
+                const remoteData = await res.json();
+
+                if (remoteData && Array.isArray(remoteData.inventory)) {
+                    const remoteTime = Number(remoteData.updatedAt || 0);
+                    const localTime = Number(appState.updatedAt || 0);
+
+                    if (remoteTime > localTime || (appState.inventory.length === 0 && remoteData.inventory.length > 0)) {
+                        appState = remoteData;
+                        saveState(true);
+                        showToast('تم تحميل أحدث بياناتك من Google Drive بنجاح');
+                    } else if (localTime > remoteTime) {
+                        await pushToScript();
+                    }
+                }
+                updateScriptSyncUI('synced');
+            } catch (err) {
+                console.warn('Apps Script pull error:', err);
+                updateScriptSyncUI('error', 'تحقق من رابط /exec وصلاحيات النشر');
+            }
+        }
+
+        async function pushToScript() {
+            const url = (cloudConfig.scriptUrl || '').trim();
+            if (!url) return;
+
+            updateScriptSyncUI('syncing');
+            try {
+                // استخدام text/plain لتجنب مشاكل Preflight CORS مع Google Apps Script Web Apps
+                const res = await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(appState)
+                });
+                updateScriptSyncUI('synced');
+            } catch (err) {
+                console.warn('Apps Script push error:', err);
+                updateScriptSyncUI('error', 'فشل الإرسال لـ Google Drive');
+            }
+        }
+
+        function scheduleScriptAutoSave() {
+            if (!cloudConfig.scriptUrl) return;
+            if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+            updateScriptSyncUI('syncing');
+            syncDebounceTimer = setTimeout(() => {
+                pushToScript();
+            }, 1000);
+        }
+
+        async function manualSyncScript() {
+            if (!cloudConfig.scriptUrl) {
+                openSettingsModal();
+                showToast('أدخل رابط Google Apps Script (/exec) أولاً', 'warning');
+                return;
+            }
+            await pullFromScriptIfNewer();
+            await pushToScript();
+            showToast('تمت مزامنة البيانات مع Google Drive');
+        }
+
+        // ==========================================
+        // 3. إدارة الإعدادات (Settings Modal)
+        // ==========================================
+        function openSettingsModal() {
+            document.getElementById('settings-script-url').value = cloudConfig.scriptUrl || '';
+            document.getElementById('settings-gemini-key').value = cloudConfig.geminiApiKey || '';
+            document.getElementById('settings-pin-enabled').checked = !!cloudConfig.pinEnabled;
+            document.getElementById('settings-pin-code').value = cloudConfig.pinCode || '';
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSettings() {
+            const newScriptUrl = document.getElementById('settings-script-url').value.trim();
+            const newGeminiKey = document.getElementById('settings-gemini-key').value.trim();
+            const pinEnabled = document.getElementById('settings-pin-enabled').checked;
+            const pinCode = document.getElementById('settings-pin-code').value.trim();
+
+            if (pinEnabled && pinCode.length < 4) {
+                showToast('يرجى إدخال رمز PIN مكون من 4 أرقام أو أكثر لتفعيل القفل', 'warning');
+                return;
+            }
+
+            cloudConfig.scriptUrl = newScriptUrl;
+            cloudConfig.geminiApiKey = newGeminiKey;
+            cloudConfig.pinEnabled = pinEnabled;
+            cloudConfig.pinCode = pinCode;
+            if (pinEnabled && pinCode) {
+                isUnlockedSession = true;
+            }
+
+            persistConfig();
+            updateScriptSyncUI(newScriptUrl ? 'synced' : 'disconnected');
+            closeSettingsModal();
+            showToast('تم حفظ الإعدادات بنجاح');
+
+            if (newScriptUrl) {
+                manualSyncScript();
+            }
+        }
+
+        function clearDemoData() {
+            showConfirm(
+                'تصفير كافة البيانات',
+                'سيتم مسح جميع الأصناف والتركيبات والمبيعات الحالية للبدء من الصفر. هل أنت متأكد؟',
+                () => {
+                    appState = { updatedAt: Date.now(), inventory: [], formulas: [], sales: [] };
+                    saveState();
+                    closeSettingsModal();
+                    showToast('تم تصفير البيانات بنجاح');
+                }
+            );
+        }
+
+        // ==========================================
+        // 4. التنقل ونظام الإشعارات المخصصة
+        // ==========================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('bg-atelier-gold/15', 'text-atelier-gold', 'border', 'border-atelier-gold/30', 'font-bold');
+                    btn.classList.remove('text-atelier-muted', 'font-semibold');
+                } else {
+                    btn.classList.remove('bg-atelier-gold/15', 'text-atelier-gold', 'border', 'border-atelier-gold/30', 'font-bold');
+                    btn.classList.add('text-atelier-muted', 'font-semibold');
+                }
+            });
+
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('text-atelier-gold');
+                    btn.classList.remove('text-atelier-muted');
+                } else {
+                    btn.classList.remove('text-atelier-gold');
+                    btn.classList.add('text-atelier-muted');
+                }
+            });
+
+            if (tabName === 'calculator') populateCalculatorDropdowns();
+            if (tabName === 'sales') populateSalesDropdown();
+            lucide.createIcons();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-950/95 border-rose-500 text-rose-100'
+                : type === 'warning'
+                ? 'bg-amber-950/95 border-amber-500 text-amber-100'
+                : 'bg-atelier-card/95 border-atelier-gold text-atelier-cream';
+            const icon = type === 'error' ? 'alert-circle' : type === 'warning' ? 'alert-triangle' : 'check-circle';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl transition-all duration-300 ${colors}`;
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-5 h-5 shrink-0 ${type === 'success' ? 'text-atelier-gold' : ''}"></i>
+                <span class="text-xs font-bold leading-relaxed">${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function formatMoney(num) {
+            return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+        }
+
+        // ==========================================
+        // 5. لوحة التحكم الرئيسية (Dashboard)
+        // ==========================================
+        function renderDashboard() {
+            let remainingVal = 0;
+            let usedVal = 0;
+            const lowStockItems = [];
+            const catTotals = {
+                oil: { label: 'الزيوت العطرية', val: 0, icon: 'droplet' },
+                alcohol: { label: 'الكحول والمذيبات', val: 0, icon: 'flask-round' },
+                fixative: { label: 'المثبتات والإضافات', val: 0, icon: 'sparkles' },
+                bottle: { label: 'الزجاجات والتغليف', val: 0, icon: 'package' }
+            };
+
+            appState.inventory.forEach(item => {
+                const remQty = Math.max(0, item.initialQty - item.usedQty);
+                const itemRemVal = remQty * item.unitPrice;
+                const itemUsedVal = item.usedQty * item.unitPrice;
+
+                remainingVal += itemRemVal;
+                usedVal += itemUsedVal;
+
+                if (catTotals[item.category]) catTotals[item.category].val += itemRemVal;
+                if (remQty <= item.minAlert) lowStockItems.push({ ...item, remQty });
+            });
+
+            let totalSales = 0;
+            let totalProfit = 0;
+            let totalBottlesSold = 0;
+
+            appState.sales.forEach(s => {
+                totalSales += Number(s.totalRevenue || 0);
+                totalProfit += Number(s.netProfit || 0);
+                totalBottlesSold += Number(s.qty || 0);
+            });
+
+            const profitMargin = totalSales > 0 ? ((totalProfit / totalSales) * 100).toFixed(1) : 0;
+
+            document.getElementById('dash-remaining-value').textContent = formatMoney(remainingVal);
+            document.getElementById('dash-items-count').textContent = `${appState.inventory.length} صنف مسجل في المخزن`;
+            document.getElementById('dash-used-value').textContent = formatMoney(usedVal);
+            document.getElementById('dash-total-sales').textContent = formatMoney(totalSales);
+            document.getElementById('dash-sales-count').textContent = `${totalBottlesSold} زجاجة مباعة إجمالاً`;
+            document.getElementById('dash-net-profit').textContent = formatMoney(totalProfit);
+            document.getElementById('dash-profit-margin').textContent = `متوسط هامش الربح: ${profitMargin}%`;
+
+            document.getElementById('low-stock-badge').textContent = lowStockItems.length;
+            const lowList = document.getElementById('dash-low-stock-list');
+            if (lowStockItems.length === 0) {
+                lowList.innerHTML = `
+                    <div class="text-center py-8 text-atelier-muted text-xs">
+                        <i data-lucide="check-circle" class="w-8 h-8 text-emerald-400 mx-auto mb-2 opacity-80"></i>
+                        <p>ممتاز! جميع الخامات في المخزون متوفرة بكميات آمنة.</p>
+                    </div>
+                `;
+            } else {
+                lowList.innerHTML = lowStockItems.map(item => `
+                    <div class="bg-atelier-dark/80 border border-rose-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-bold text-white">${item.name}</h4>
+                            <p class="text-[11px] text-rose-300 mt-0.5">المتبقي: <span class="font-extrabold">${item.remQty.toFixed(1)} ${item.unit}</span> (الحد: ${item.minAlert})</p>
+                        </div>
+                        <button onclick="openRestockModal('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 hover:bg-rose-500 hover:text-white text-[11px] font-bold transition shrink-0">
+                            تعبئة
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            const catContainer = document.getElementById('dash-category-breakdown');
+            catContainer.innerHTML = Object.values(catTotals).map(c => {
+                const pct = remainingVal > 0 ? ((c.val / remainingVal) * 100).toFixed(0) : 0;
+                return `
+                    <div class="bg-atelier-dark/60 border border-atelier-border rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-atelier-cream flex items-center gap-1.5">
+                                <i data-lucide="${c.icon}" class="w-3.5 h-3.5 text-atelier-gold"></i>
+                                ${c.label}
+                            </span>
+                            <span class="text-xs font-bold text-atelier-gold">${pct}%</span>
+                        </div>
+                        <div class="text-sm font-extrabold text-white mb-2">${formatMoney(c.val)}</div>
+                        <div class="w-full bg-atelier-card h-1.5 rounded-full overflow-hidden">
+                            <div class="gold-gradient h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. إدارة المخزون (Inventory CRUD)
+        // ==========================================
+        function filterInventory(cat) {
+            currentInvFilter = cat;
+            document.querySelectorAll('.inv-cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.classList.add('bg-atelier-gold', 'text-atelier-dark', 'font-bold');
+                    btn.classList.remove('bg-atelier-dark', 'text-atelier-muted', 'font-semibold');
+                } else {
+                    btn.classList.remove('bg-atelier-gold', 'text-atelier-dark', 'font-bold');
+                    btn.classList.add('bg-atelier-dark', 'text-atelier-muted', 'font-semibold');
+                }
+            });
+            renderInventory();
+        }
+
+        function renderInventory() {
+            const query = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
+            const grid = document.getElementById('inventory-grid');
+
+            const filtered = appState.inventory.filter(item => {
+                const matchCat = currentInvFilter === 'all' || item.category === currentInvFilter;
+                const matchSearch = item.name.toLowerCase().includes(query);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-atelier-card border border-atelier-border rounded-2xl p-10 text-center text-atelier-muted">
+                        <i data-lucide="package-open" class="w-12 h-12 mx-auto mb-3 opacity-50"></i>
+                        <p class="text-sm font-bold text-white">لا توجد خامات مطابقة للبحث</p>
+                        <p class="text-xs mt-1">أضف خامات جديدة أو غيّر فلتر الفئة لعرض العناصر.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const catLabels = {
+                oil: { name: 'زيت عطري', color: 'text-amber-300 bg-amber-500/15' },
+                alcohol: { name: 'كحول / مذيب', color: 'text-sky-300 bg-sky-500/15' },
+                fixative: { name: 'مثبت / إضافة', color: 'text-purple-300 bg-purple-500/15' },
+                bottle: { name: 'زجاجة / تغليف', color: 'text-emerald-300 bg-emerald-500/15' }
+            };
+
+            grid.innerHTML = filtered.map(item => {
+                const remQty = Math.max(0, item.initialQty - item.usedQty);
+                const remPct = item.initialQty > 0 ? Math.min(100, Math.round((remQty / item.initialQty) * 100)) : 0;
+                const remValue = remQty * item.unitPrice;
+                const usedValue = item.usedQty * item.unitPrice;
+                const isLow = remQty <= item.minAlert;
+                const badge = catLabels[item.category] || { name: item.category, color: 'text-gray-300 bg-gray-500/20' };
+
+                return `
+                    <div class="bg-atelier-card border ${isLow ? 'border-rose-500/50' : 'border-atelier-border'} rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-atelier-gold/40 transition">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badge.color}">${badge.name}</span>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="openRestockModal('${item.id}')" title="إعادة تعبئة" class="p-1.5 rounded-lg bg-atelier-hover text-emerald-400 hover:bg-emerald-500/20 transition">
+                                        <i data-lucide="plus-square" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="openInventoryModal('${item.id}')" title="تعديل" class="p-1.5 rounded-lg bg-atelier-hover text-atelier-gold hover:bg-atelier-gold/20 transition">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="deleteInventoryItem('${item.id}')" title="حذف" class="p-1.5 rounded-lg bg-atelier-hover text-rose-400 hover:bg-rose-500/20 transition">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <h3 class="text-base font-extrabold text-white">${item.name}</h3>
+                            <p class="text-xs text-atelier-gold font-semibold mt-0.5">سعر الـ ${item.unit}: ${formatMoney(item.unitPrice)}</p>
+
+                            <div class="mt-4">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-atelier-muted">المتبقي: <strong class="${isLow ? 'text-rose-400' : 'text-white'}">${remQty.toFixed(1)} ${item.unit}</strong></span>
+                                    <span class="text-atelier-muted">${remPct}%</span>
+                                </div>
+                                <div class="w-full h-2 bg-atelier-dark rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full ${isLow ? 'bg-rose-500' : 'gold-gradient'}" style="width: ${remPct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-3 border-t border-atelier-border text-xs">
+                            <div class="bg-atelier-dark/70 p-2.5 rounded-xl">
+                                <span class="text-[11px] text-atelier-muted block">الكمية الأصلية</span>
+                                <span class="font-bold text-white">${item.initialQty} ${item.unit}</span>
+                            </div>
+                            <div class="bg-atelier-dark/70 p-2.5 rounded-xl">
+                                <span class="text-[11px] text-atelier-muted block">الكمية المستخدمة</span>
+                                <span class="font-bold text-amber-300">${item.usedQty.toFixed(1)} ${item.unit}</span>
+                            </div>
+                            <div class="bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl">
+                                <span class="text-[11px] text-emerald-300 block">سعر المتبقي</span>
+                                <span class="font-extrabold text-emerald-400">${formatMoney(remValue)}</span>
+                            </div>
+                            <div class="bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-xl">
+                                <span class="text-[11px] text-amber-300 block">سعر المستخدم</span>
+                                <span class="font-extrabold text-amber-400">${formatMoney(usedValue)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openInventoryModal(id = null) {
+            const modal = document.getElementById('inventory-modal');
+            const form = document.getElementById('inventory-form');
+            form.reset();
+            document.getElementById('inv-id').value = '';
+            document.getElementById('inv-total-purchase-price').value = '';
+
+            if (id) {
+                const item = appState.inventory.find(i => i.id === id);
+                if (!item) return;
+                document.getElementById('inv-modal-title').textContent = 'تعديل بيانات الخامة';
+                document.getElementById('inv-id').value = item.id;
+                document.getElementById('inv-name').value = item.name;
+                document.getElementById('inv-category').value = item.category;
+                document.getElementById('inv-unit').value = item.unit;
+                document.getElementById('inv-initial-qty').value = item.initialQty;
+                document.getElementById('inv-used-qty').value = item.usedQty;
+                document.getElementById('inv-unit-price').value = item.unitPrice;
+                document.getElementById('inv-min-alert').value = item.minAlert;
+                if (item.capacity) document.getElementById('inv-bottle-capacity').value = item.capacity;
+            } else {
+                document.getElementById('inv-modal-title').textContent = 'إضافة خامة جديدة للمخزون';
+            }
+
+            onInvCategoryChange();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeInventoryModal() {
+            const modal = document.getElementById('inventory-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function onInvCategoryChange() {
+            const cat = document.getElementById('inv-category').value;
+            const capWrapper = document.getElementById('inv-bottle-cap-wrapper');
+            const unitSelect = document.getElementById('inv-unit');
+
+            if (cat === 'bottle') {
+                capWrapper.classList.remove('hidden');
+                unitSelect.value = 'قطعة';
+            } else {
+                capWrapper.classList.add('hidden');
+                if (cat === 'alcohol' && unitSelect.value === 'قطعة') unitSelect.value = 'مللي';
+                if ((cat === 'oil' || cat === 'fixative') && unitSelect.value === 'قطعة') unitSelect.value = 'جرام';
+            }
+        }
+
+        function calcUnitCostFromTotal() {
+            const total = parseFloat(document.getElementById('inv-total-purchase-price').value);
+            const qty = parseFloat(document.getElementById('inv-initial-qty').value);
+            if (total > 0 && qty > 0) {
+                document.getElementById('inv-unit-price').value = (total / qty).toFixed(2);
+            }
+        }
+
+        function saveInventoryItem(e) {
+            e.preventDefault();
+            const id = document.getElementById('inv-id').value;
+            const category = document.getElementById('inv-category').value;
+            const itemData = {
+                id: id || 'item-' + Date.now(),
+                name: document.getElementById('inv-name').value.trim(),
+                category: category,
+                unit: document.getElementById('inv-unit').value,
+                initialQty: parseFloat(document.getElementById('inv-initial-qty').value) || 0,
+                usedQty: parseFloat(document.getElementById('inv-used-qty').value) || 0,
+                unitPrice: parseFloat(document.getElementById('inv-unit-price').value) || 0,
+                minAlert: parseFloat(document.getElementById('inv-min-alert').value) || 0
+            };
+
+            if (category === 'bottle') {
+                itemData.capacity = parseFloat(document.getElementById('inv-bottle-capacity').value) || 50;
+            }
+
+            if (id) {
+                const idx = appState.inventory.findIndex(i => i.id === id);
+                if (idx !== -1) appState.inventory[idx] = itemData;
+                showToast('تم تحديث بيانات الخامة بنجاح');
+            } else {
+                appState.inventory.unshift(itemData);
+                showToast('تمت إضافة الخامة للمخزون بنجاح');
+            }
+
+            closeInventoryModal();
+            saveState();
+        }
+
+        function deleteInventoryItem(id) {
+            showConfirm('حذف خامة من المخزون', 'هل أنت متأكد من حذف هذا الصنف نهائياً من المخزون؟', () => {
+                appState.inventory = appState.inventory.filter(i => i.id !== id);
+                saveState();
+                showToast('تم حذف الصنف من المخزون');
+            });
+        }
+
+        function openRestockModal(id) {
+            const item = appState.inventory.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('restock-item-id').value = item.id;
+            document.getElementById('restock-item-name').textContent = `${item.name} (المتبقي حالياً: ${(item.initialQty - item.usedQty).toFixed(1)} ${item.unit})`;
+            document.getElementById('restock-new-price').value = item.unitPrice;
+            const modal = document.getElementById('restock-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRestockModal() {
+            const modal = document.getElementById('restock-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmRestock() {
+            const id = document.getElementById('restock-item-id').value;
+            const addQty = parseFloat(document.getElementById('restock-add-qty').value);
+            const newPrice = parseFloat(document.getElementById('restock-new-price').value);
+            const item = appState.inventory.find(i => i.id === id);
+
+            if (item && addQty > 0) {
+                item.initialQty += addQty;
+                if (!isNaN(newPrice) && newPrice >= 0) item.unitPrice = newPrice;
+                closeRestockModal();
+                saveState();
+                showToast(`تمت إضافة ${addQty} ${item.unit} إلى ${item.name}`);
+            }
+        }
+
+        // ==========================================
+        // 7. حاسبة التركيبات الذكية (Formula Calculator)
+        // ==========================================
+        function populateCalculatorDropdowns() {
+            const oils = appState.inventory.filter(i => i.category === 'oil');
+            const fixatives = appState.inventory.filter(i => i.category === 'fixative');
+            const alcohols = appState.inventory.filter(i => i.category === 'alcohol');
+            const bottles = appState.inventory.filter(i => i.category === 'bottle');
+
+            const bottleSel = document.getElementById('calc-bottle-select');
+            const prevBottle = bottleSel.value;
+            bottleSel.innerHTML = `<option value="">-- بدون زجاجة من المخزون --</option>` +
+                bottles.map(b => `<option value="${b.id}" data-cap="${b.capacity || 50}">${b.name} (${formatMoney(b.unitPrice)})</option>`).join('');
+            if (prevBottle && Array.from(bottleSel.options).some(o => o.value === prevBottle)) bottleSel.value = prevBottle;
+            else if (bottles.length > 0) bottleSel.value = bottles[0].id;
+
+            const fixSel = document.getElementById('calc-fixative-select');
+            const prevFix = fixSel.value;
+            fixSel.innerHTML = `<option value="">-- بدون مثبت --</option>` +
+                fixatives.map(f => `<option value="${f.id}">${f.name} (${formatMoney(f.unitPrice)}/${f.unit})</option>`).join('');
+            if (prevFix && Array.from(fixSel.options).some(o => o.value === prevFix)) fixSel.value = prevFix;
+            else if (fixatives.length > 0) fixSel.value = fixatives[0].id;
+
+            const alcSel = document.getElementById('calc-alcohol-select');
+            const prevAlc = alcSel.value;
+            alcSel.innerHTML = `<option value="">-- بدون كحول --</option>` +
+                alcohols.map(a => `<option value="${a.id}">${a.name} (${formatMoney(a.unitPrice)}/${a.unit})</option>`).join('');
+            if (prevAlc && Array.from(alcSel.options).some(o => o.value === prevAlc)) alcSel.value = prevAlc;
+            else if (alcohols.length > 0) alcSel.value = alcohols[0].id;
+
+            if (calcOilsState.length === 0 && oils.length > 0) {
+                calcOilsState = [{ itemId: oils[0].id, share: 100 }];
+            }
+            renderCalcOilRows();
+            calculateFormula();
+        }
+
+        function onBottleSelectChange() {
+            const sel = document.getElementById('calc-bottle-select');
+            const opt = sel.options[sel.selectedIndex];
+            if (opt && opt.dataset.cap) {
+                document.getElementById('calc-volume').value = opt.dataset.cap;
+            }
+            calculateFormula();
+        }
+
+        function setCalcVolume(v) {
+            document.getElementById('calc-volume').value = v;
+            calculateFormula();
+        }
+
+        function setOilPct(p) {
+            document.getElementById('calc-oil-pct').value = p;
+            calculateFormula();
+        }
+
+        function addCalcOilRow() {
+            const oils = appState.inventory.filter(i => i.category === 'oil');
+            if (oils.length === 0) {
+                showToast('يرجى إضافة زيوت عطرية في المخزون أولاً', 'warning');
+                return;
+            }
+            const newCount = calcOilsState.length + 1;
+            const equalShare = Math.floor(100 / newCount);
+            calcOilsState.forEach(o => o.share = equalShare);
+            const remainder = 100 - (equalShare * (newCount - 1));
+
+            const nextOil = oils.find(o => !calcOilsState.some(s => s.itemId === o.id)) || oils[0];
+            calcOilsState.push({ itemId: nextOil.id, share: remainder });
+            renderCalcOilRows();
+            calculateFormula();
+        }
+
+        function removeCalcOilRow(index) {
+            if (calcOilsState.length <= 1) return;
+            calcOilsState.splice(index, 1);
+            if (calcOilsState.length === 1) calcOilsState[0].share = 100;
+            renderCalcOilRows();
+            calculateFormula();
+        }
+
+        function renderCalcOilRows() {
+            const oils = appState.inventory.filter(i => i.category === 'oil');
+            const container = document.getElementById('calc-oils-container');
+
+            container.innerHTML = calcOilsState.map((row, idx) => `
+                <div class="grid grid-cols-12 gap-2 items-center bg-atelier-dark/70 p-2.5 rounded-xl border border-atelier-border">
+                    <div class="col-span-7 sm:col-span-8">
+                        <select onchange="updateCalcOilItem(${idx}, this.value)" class="w-full bg-atelier-card border border-atelier-border rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-atelier-gold">
+                            ${oils.map(o => `<option value="${o.id}" ${o.id === row.itemId ? 'selected' : ''}>${o.name} (${formatMoney(o.unitPrice)}/${o.unit})</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="col-span-4 sm:col-span-3 relative">
+                        <input type="number" value="${row.share}" min="1" max="100" oninput="updateCalcOilShare(${idx}, this.value)" class="w-full bg-atelier-card border border-atelier-border rounded-lg px-2 py-2 text-xs text-white font-bold text-center focus:outline-none focus:border-atelier-gold">
+                        <span class="absolute left-2 top-2 text-[10px] text-atelier-muted">%</span>
+                    </div>
+                    <div class="col-span-1 flex justify-center">
+                        ${calcOilsState.length > 1 ? `
+                            <button type="button" onclick="removeCalcOilRow(${idx})" class="text-rose-400 hover:text-rose-300 p-1">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateCalcOilItem(idx, itemId) {
+            calcOilsState[idx].itemId = itemId;
+            calculateFormula();
+        }
+
+        function updateCalcOilShare(idx, val) {
+            calcOilsState[idx].share = parseFloat(val) || 0;
+            calculateFormula();
+        }
+
+        function getCalculatedBreakdown() {
+            const volume = parseFloat(document.getElementById('calc-volume').value) || 50;
+            let oilPct = parseFloat(document.getElementById('calc-oil-pct').value) || 0;
+            const fixativePct = parseFloat(document.getElementById('calc-fixative-pct').value) || 0;
+            const deductFix = document.getElementById('calc-deduct-fixative-from-oil').checked;
+            const batchQty = parseInt(document.getElementById('calc-qty').value) || 1;
+
+            const fixId = document.getElementById('calc-fixative-select').value;
+            const alcId = document.getElementById('calc-alcohol-select').value;
+            const botId = document.getElementById('calc-bottle-select').value;
+
+            const effectiveOilPct = deductFix ? Math.max(0, oilPct - fixativePct) : oilPct;
+            const effectiveFixPct = fixId ? fixativePct : 0;
+            const alcoholPct = Math.max(0, 100 - effectiveOilPct - effectiveFixPct);
+
+            const totalOilAmt = (volume * effectiveOilPct) / 100;
+            const fixAmt = (volume * effectiveFixPct) / 100;
+            const alcAmt = (volume * alcoholPct) / 100;
+
+            let unitCost = 0;
+            const itemsUsed = [];
+
+            calcOilsState.forEach(row => {
+                const oilItem = appState.inventory.find(i => i.id === row.itemId);
+                if (oilItem) {
+                    const amt = (totalOilAmt * row.share) / 100;
+                    const cost = amt * oilItem.unitPrice;
+                    unitCost += cost;
+                    itemsUsed.push({
+                        item: oilItem,
+                        amountPerUnit: amt,
+                        totalAmount: amt * batchQty,
+                        costPerUnit: cost,
+                        label: `${oilItem.name} (${row.share}%)`
+                    });
+                }
+            });
+
+            if (fixId && fixAmt > 0) {
+                const fixItem = appState.inventory.find(i => i.id === fixId);
+                if (fixItem) {
+                    const cost = fixAmt * fixItem.unitPrice;
+                    unitCost += cost;
+                    itemsUsed.push({
+                        item: fixItem,
+                        amountPerUnit: fixAmt,
+                        totalAmount: fixAmt * batchQty,
+                        costPerUnit: cost,
+                        label: `${fixItem.name} (${effectiveFixPct}%)`
+                    });
+                }
+            }
+
+            if (alcId && alcAmt > 0) {
+                const alcItem = appState.inventory.find(i => i.id === alcId);
+                if (alcItem) {
+                    const cost = alcAmt * alcItem.unitPrice;
+                    unitCost += cost;
+                    itemsUsed.push({
+                        item: alcItem,
+                        amountPerUnit: alcAmt,
+                        totalAmount: alcAmt * batchQty,
+                        costPerUnit: cost,
+                        label: `${alcItem.name} (${alcoholPct.toFixed(1)}%)`
+                    });
+                }
+            }
+
+            if (botId) {
+                const botItem = appState.inventory.find(i => i.id === botId);
+                if (botItem) {
+                    unitCost += botItem.unitPrice;
+                    itemsUsed.push({
+                        item: botItem,
+                        amountPerUnit: 1,
+                        totalAmount: 1 * batchQty,
+                        costPerUnit: botItem.unitPrice,
+                        label: botItem.name
+                    });
+                }
+            }
+
+            return {
+                volume,
+                oilPct,
+                fixativePct: effectiveFixPct,
+                alcoholPct,
+                batchQty,
+                unitCost,
+                totalCost: unitCost * batchQty,
+                itemsUsed
+            };
+        }
+
+        function calculateFormula() {
+            const shareSum = calcOilsState.reduce((acc, o) => acc + (parseFloat(o.share) || 0), 0);
+            const shareEl = document.getElementById('calc-oils-share-total');
+            shareEl.textContent = `${shareSum}%`;
+            shareEl.className = shareSum === 100 ? 'font-bold text-emerald-400' : 'font-bold text-rose-400';
+
+            const data = getCalculatedBreakdown();
+            document.getElementById('calc-alcohol-pct-badge').textContent = `كحول: ${data.alcoholPct.toFixed(1)}%`;
+            document.getElementById('calc-batch-qty-label').textContent = data.batchQty;
+
+            const listEl = document.getElementById('calc-breakdown-list');
+            listEl.innerHTML = data.itemsUsed.map(u => {
+                const rem = u.item.initialQty - u.item.usedQty;
+                const enough = rem >= u.totalAmount;
+                return `
+                    <div class="flex items-center justify-between text-xs py-2 border-b border-atelier-border/60">
+                        <div>
+                            <span class="font-bold text-white block">${u.label}</span>
+                            <span class="text-[11px] ${enough ? 'text-atelier-muted' : 'text-rose-400 font-bold'}">
+                                للزجاجة: ${u.amountPerUnit.toFixed(2)} ${u.item.unit} ${data.batchQty > 1 ? `| للدفعة: ${u.totalAmount.toFixed(2)} ${u.item.unit}` : ''}
+                                ${!enough ? ' (رصيد غير كافٍ!)' : ''}
+                            </span>
+                        </div>
+                        <span class="font-bold text-atelier-gold">${formatMoney(u.costPerUnit)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('calc-unit-cost').textContent = formatMoney(data.unitCost);
+            document.getElementById('calc-total-cost').textContent = formatMoney(data.totalCost);
+
+            const sellPrice = parseFloat(document.getElementById('calc-selling-price').value) || 0;
+            const unitProfit = sellPrice - data.unitCost;
+            const margin = sellPrice > 0 ? ((unitProfit / sellPrice) * 100).toFixed(1) : 0;
+
+            const profitEl = document.getElementById('calc-unit-profit');
+            profitEl.textContent = formatMoney(unitProfit);
+            profitEl.className = `text-lg font-extrabold ${unitProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('calc-profit-margin').textContent = `${margin}%`;
+        }
+
+        function buildFormulaObject() {
+            const name = document.getElementById('calc-name').value.trim() || `تركيبة خاصة ${new Date().toLocaleDateString('ar-EG')}`;
+            return {
+                id: 'form-' + Date.now(),
+                name,
+                volume: parseFloat(document.getElementById('calc-volume').value) || 50,
+                oilPct: parseFloat(document.getElementById('calc-oil-pct').value) || 25,
+                fixativePct: parseFloat(document.getElementById('calc-fixative-pct').value) || 0,
+                deductFixativeFromOil: document.getElementById('calc-deduct-fixative-from-oil').checked,
+                oils: JSON.parse(JSON.stringify(calcOilsState)),
+                fixativeId: document.getElementById('calc-fixative-select').value,
+                alcoholId: document.getElementById('calc-alcohol-select').value,
+                bottleId: document.getElementById('calc-bottle-select').value,
+                macerationDays: parseInt(document.getElementById('calc-maceration-days').value) || 15,
+                sellingPrice: parseFloat(document.getElementById('calc-selling-price').value) || 0,
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
+        }
+
+        function saveFormulaOnly() {
+            const formula = buildFormulaObject();
+            appState.formulas.unshift(formula);
+            saveState();
+            showToast(`تم حفظ "${formula.name}" في دفتر التركيبات`);
+        }
+
+        function produceAndDeduct() {
+            const data = getCalculatedBreakdown();
+            const formula = buildFormulaObject();
+
+            for (const u of data.itemsUsed) {
+                const rem = u.item.initialQty - u.item.usedQty;
+                if (rem < u.totalAmount) {
+                    showToast(`الكمية المتبقية من "${u.item.name}" غير كافية (${rem.toFixed(1)} ${u.item.unit} فقط)`, 'error');
+                    return;
+                }
+            }
+
+            showConfirm(
+                'تأكيد التصنيع والخصم من المخزون',
+                `سيتم خصم خامات تصنيع (${data.batchQty} زجاجة) من "${formula.name}" من المخزون وحفظ التركيبة في الدفتر. هل تريد المتابعة؟`,
+                () => {
+                    data.itemsUsed.forEach(u => {
+                        const invItem = appState.inventory.find(i => i.id === u.item.id);
+                        if (invItem) invItem.usedQty += u.totalAmount;
+                    });
+                    appState.formulas.unshift(formula);
+                    saveState();
+                    calculateFormula();
+                    showToast(`تم التصنيع بنجاح وخصم الخامات من المخزون!`);
+                }
+            );
+        }
+
+        function resetCalculator() {
+            document.getElementById('calc-name').value = '';
+            document.getElementById('calc-volume').value = 50;
+            document.getElementById('calc-oil-pct').value = 25;
+            document.getElementById('calc-fixative-pct').value = 2;
+            document.getElementById('calc-qty').value = 1;
+            const oils = appState.inventory.filter(i => i.category === 'oil');
+            calcOilsState = oils.length > 0 ? [{ itemId: oils[0].id, share: 100 }] : [];
+            renderCalcOilRows();
+            calculateFormula();
+        }
+
+        // ==========================================
+        // 8. دفتر التركيبات المحفوظة (Saved Formulas)
+        // ==========================================
+        function getFormulaCost(formula) {
+            const effectiveOilPct = formula.deductFixativeFromOil ? Math.max(0, formula.oilPct - formula.fixativePct) : formula.oilPct;
+            const effectiveFixPct = formula.fixativeId ? formula.fixativePct : 0;
+            const alcoholPct = Math.max(0, 100 - effectiveOilPct - effectiveFixPct);
+
+            const totalOilAmt = (formula.volume * effectiveOilPct) / 100;
+            const fixAmt = (formula.volume * effectiveFixPct) / 100;
+            const alcAmt = (formula.volume * alcoholPct) / 100;
+
+            let cost = 0;
+            const details = [];
+
+            formula.oils.forEach(o => {
+                const item = appState.inventory.find(i => i.id === o.itemId);
+                if (item) {
+                    const amt = (totalOilAmt * o.share) / 100;
+                    cost += amt * item.unitPrice;
+                    details.push(`${item.name} (${amt.toFixed(1)} ${item.unit})`);
+                }
+            });
+
+            if (formula.fixativeId && fixAmt > 0) {
+                const fix = appState.inventory.find(i => i.id === formula.fixativeId);
+                if (fix) {
+                    cost += fixAmt * fix.unitPrice;
+                    details.push(`${fix.name} (${fixAmt.toFixed(1)} ${fix.unit})`);
+                }
+            }
+
+            if (formula.alcoholId && alcAmt > 0) {
+                const alc = appState.inventory.find(i => i.id === formula.alcoholId);
+                if (alc) {
+                    cost += alcAmt * alc.unitPrice;
+                    details.push(`${alc.name} (${alcAmt.toFixed(1)} ${alc.unit})`);
+                }
+            }
+
+            if (formula.bottleId) {
+                const bot = appState.inventory.find(i => i.id === formula.bottleId);
+                if (bot) {
+                    cost += bot.unitPrice;
+                    details.push(bot.name);
+                }
+            }
+
+            return { cost, details };
+        }
+
+        function renderFormulas() {
+            const query = (document.getElementById('formulas-search')?.value || '').trim().toLowerCase();
+            const grid = document.getElementById('formulas-grid');
+
+            const filtered = appState.formulas.filter(f => f.name.toLowerCase().includes(query));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-atelier-card border border-atelier-border rounded-2xl p-10 text-center text-atelier-muted">
+                        <i data-lucide="book-open" class="w-12 h-12 mx-auto mb-3 opacity-50"></i>
+                        <p class="text-sm font-bold text-white">دفتر التركيبات فارغ</p>
+                        <p class="text-xs mt-1">قم بإنشاء تركيبة في الحاسبة الذكية واضغط على حفظ لتظهر هنا.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(f => {
+                const { cost, details } = getFormulaCost(f);
+                const profit = (f.sellingPrice || 0) - cost;
+
+                return `
+                    <div class="bg-atelier-card border border-atelier-border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-atelier-gold/40 transition">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-atelier-gold/15 text-atelier-gold text-xs font-bold">${f.volume} مل</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold">تركيز ${f.oilPct}%</span>
+                                </div>
+                                <button onclick="deleteFormula('${f.id}')" class="text-rose-400 hover:text-rose-300 p-1">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <h3 class="text-lg font-extrabold text-white">${f.name}</h3>
+                            <p class="text-[11px] text-atelier-muted mt-0.5">تاريخ الحفظ: ${f.createdAt} • تعتيق مقترح: ${f.macerationDays || 15} يوم</p>
+
+                            <div class="mt-3 bg-atelier-dark/70 rounded-xl p-3 border border-atelier-border">
+                                <span class="text-[11px] text-atelier-gold font-bold block mb-1">المكونات والمقادير:</span>
+                                <p class="text-xs text-atelier-cream/90 leading-relaxed">${details.join(' + ')}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 pt-2 border-t border-atelier-border">
+                            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                                <div class="bg-atelier-dark p-2 rounded-xl">
+                                    <span class="text-[10px] text-atelier-muted block">التكلفة</span>
+                                    <span class="font-bold text-amber-400">${formatMoney(cost)}</span>
+                                </div>
+                                <div class="bg-atelier-dark p-2 rounded-xl">
+                                    <span class="text-[10px] text-atelier-muted block">سعر البيع</span>
+                                    <span class="font-bold text-white">${formatMoney(f.sellingPrice)}</span>
+                                </div>
+                                <div class="bg-emerald-500/10 p-2 rounded-xl">
+                                    <span class="text-[10px] text-emerald-300 block">الربح</span>
+                                    <span class="font-extrabold text-emerald-400">${formatMoney(profit)}</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="loadFormulaIntoCalculator('${f.id}')" class="py-2 px-3 rounded-xl bg-atelier-hover text-atelier-cream hover:text-atelier-gold text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                                    <span>فتح في الحاسبة</span>
+                                </button>
+                                <button onclick="goToSellFormula('${f.id}')" class="py-2 px-3 rounded-xl gold-gradient text-atelier-dark text-xs font-extrabold flex items-center justify-center gap-1.5 hover:opacity-95 transition">
+                                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                                    <span>تسجيل بيع</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function loadFormulaIntoCalculator(id) {
+            const f = appState.formulas.find(item => item.id === id);
+            if (!f) return;
+
+            switchTab('calculator');
+            document.getElementById('calc-name').value = f.name;
+            document.getElementById('calc-volume').value = f.volume;
+            document.getElementById('calc-oil-pct').value = f.oilPct;
+            document.getElementById('calc-fixative-pct').value = f.fixativePct;
+            document.getElementById('calc-deduct-fixative-from-oil').checked = !!f.deductFixativeFromOil;
+            document.getElementById('calc-fixative-select').value = f.fixativeId || '';
+            document.getElementById('calc-alcohol-select').value = f.alcoholId || '';
+            document.getElementById('calc-bottle-select').value = f.bottleId || '';
+            document.getElementById('calc-maceration-days').value = f.macerationDays || 15;
+            document.getElementById('calc-selling-price').value = f.sellingPrice || 250;
+
+            calcOilsState = JSON.parse(JSON.stringify(f.oils));
+            renderCalcOilRows();
+            calculateFormula();
+            showToast('تم تحميل التركيبة في الحاسبة');
+        }
+
+        function goToSellFormula(id) {
+            switchTab('sales');
+            const sel = document.getElementById('sale-formula-select');
+            sel.value = id;
+            onSaleFormulaChange();
+        }
+
+        function deleteFormula(id) {
+            showConfirm('حذف تركيبة', 'هل تريد حذف هذه التركيبة من الدفتر؟', () => {
+                appState.formulas = appState.formulas.filter(f => f.id !== id);
+                saveState();
+                showToast('تم حذف التركيبة');
+            });
+        }
+
+        // ==========================================
+        // 9. المبيعات وحساب الأرباح (Sales & Profits)
+        // ==========================================
+        function populateSalesDropdown() {
+            const sel = document.getElementById('sale-formula-select');
+            const prev = sel.value;
+            sel.innerHTML = appState.formulas.map(f => {
+                const { cost } = getFormulaCost(f);
+                return `<option value="${f.id}" data-cost="${cost}" data-price="${f.sellingPrice}">${f.name} (${f.volume} مل) - تكلفة: ${cost.toFixed(1)} ج.م</option>`;
+            }).join('') + `<option value="custom">-- بيع منتج مخصص / يدوي --</option>`;
+
+            if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+                sel.value = prev;
+            }
+            onSaleFormulaChange();
+        }
+
+        function onSaleFormulaChange() {
+            const sel = document.getElementById('sale-formula-select');
+            const customFields = document.getElementById('sale-custom-fields');
+            const deductWrapper = document.getElementById('sale-deduct-wrapper');
+
+            if (sel.value === 'custom') {
+                customFields.classList.remove('hidden');
+                deductWrapper.classList.add('hidden');
+            } else {
+                customFields.classList.add('hidden');
+                deductWrapper.classList.remove('hidden');
+                const opt = sel.options[sel.selectedIndex];
+                if (opt && opt.dataset.price) {
+                    document.getElementById('sale-unit-price').value = opt.dataset.price;
+                }
+            }
+            updateSalePreview();
+        }
+
+        function updateSalePreview() {
+            const sel = document.getElementById('sale-formula-select');
+            const qty = parseInt(document.getElementById('sale-qty').value) || 1;
+            const unitPrice = parseFloat(document.getElementById('sale-unit-price').value) || 0;
+            let unitCost = 0;
+
+            if (sel.value === 'custom') {
+                unitCost = parseFloat(document.getElementById('sale-custom-cost').value) || 0;
+            } else {
+                const opt = sel.options[sel.selectedIndex];
+                unitCost = opt ? (parseFloat(opt.dataset.cost) || 0) : 0;
+            }
+
+            const totalRev = qty * unitPrice;
+            const totalCost = qty * unitCost;
+            const profit = totalRev - totalCost;
+
+            document.getElementById('sale-preview-revenue').textContent = formatMoney(totalRev);
+            document.getElementById('sale-preview-cost').textContent = formatMoney(totalCost);
+            const profitEl = document.getElementById('sale-preview-profit');
+            profitEl.textContent = formatMoney(profit);
+            profitEl.className = `font-extrabold text-sm ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
+
+        function recordSale() {
+            const sel = document.getElementById('sale-formula-select');
+            const qty = parseInt(document.getElementById('sale-qty').value) || 1;
+            const unitPrice = parseFloat(document.getElementById('sale-unit-price').value) || 0;
+            const customer = document.getElementById('sale-customer').value.trim() || 'عميل نقدي';
+            const deductStock = document.getElementById('sale-deduct-stock').checked;
+
+            let itemName = '';
+            let unitCost = 0;
+            let formulaId = null;
+
+            if (sel.value === 'custom') {
+                itemName = document.getElementById('sale-custom-name').value.trim() || 'عطر مخصص';
+                unitCost = parseFloat(document.getElementById('sale-custom-cost').value) || 0;
+            } else {
+                const formula = appState.formulas.find(f => f.id === sel.value);
+                if (!formula) return;
+                formulaId = formula.id;
+                itemName = `${formula.name} (${formula.volume} مل)`;
+                unitCost = getFormulaCost(formula).cost;
+
+                if (deductStock) {
+                    const effectiveOilPct = formula.deductFixativeFromOil ? Math.max(0, formula.oilPct - formula.fixativePct) : formula.oilPct;
+                    const effectiveFixPct = formula.fixativeId ? formula.fixativePct : 0;
+                    const alcoholPct = Math.max(0, 100 - effectiveOilPct - effectiveFixPct);
+
+                    const totalOilAmt = ((formula.volume * effectiveOilPct) / 100) * qty;
+                    const fixAmt = ((formula.volume * effectiveFixPct) / 100) * qty;
+                    const alcAmt = ((formula.volume * alcoholPct) / 100) * qty;
+
+                    for (const o of formula.oils) {
+                        const invOil = appState.inventory.find(i => i.id === o.itemId);
+                        const req = (totalOilAmt * o.share) / 100;
+                        if (invOil && (invOil.initialQty - invOil.usedQty) < req) {
+                            showToast(`رصيد "${invOil.name}" غير كافٍ لإتمام الخصم!`, 'error');
+                            return;
+                        }
+                    }
+
+                    formula.oils.forEach(o => {
+                        const invOil = appState.inventory.find(i => i.id === o.itemId);
+                        if (invOil) invOil.usedQty += (totalOilAmt * o.share) / 100;
+                    });
+                    if (formula.fixativeId) {
+                        const invFix = appState.inventory.find(i => i.id === formula.fixativeId);
+                        if (invFix) invFix.usedQty += fixAmt;
+                    }
+                    if (formula.alcoholId) {
+                        const invAlc = appState.inventory.find(i => i.id === formula.alcoholId);
+                        if (invAlc) invAlc.usedQty += alcAmt;
+                    }
+                    if (formula.bottleId) {
+                        const invBot = appState.inventory.find(i => i.id === formula.bottleId);
+                        if (invBot) invBot.usedQty += qty;
+                    }
+                }
+            }
+
+            const totalRevenue = qty * unitPrice;
+            const totalCost = qty * unitCost;
+            const netProfit = totalRevenue - totalCost;
+
+            appState.sales.unshift({
+                id: 'sale-' + Date.now(),
+                formulaId,
+                itemName,
+                qty,
+                unitCost,
+                unitPrice,
+                totalRevenue,
+                totalCost,
+                netProfit,
+                customer,
+                date: new Date().toLocaleDateString('ar-EG')
+            });
+
+            saveState();
+            showToast(`تم تسجيل بيع ${qty} زجاجة بربح صافي ${formatMoney(netProfit)}`);
+        }
+
+        function renderSales() {
+            const list = document.getElementById('sales-list');
+            document.getElementById('sales-total-badge').textContent = `${appState.sales.length} عملية بيع`;
+
+            if (appState.sales.length === 0) {
+                list.innerHTML = `<div class="text-center py-10 text-atelier-muted text-xs"><p>لا توجد مبيعات مسجلة حتى الآن.</p></div>`;
+                return;
+            }
+
+            list.innerHTML = appState.sales.map(s => `
+                <div class="bg-atelier-dark/80 border border-atelier-border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-atelier-gold/15 text-atelier-gold text-[11px] font-bold">${s.qty} زجاجة</span>
+                            <h4 class="text-sm font-bold text-white">${s.itemName}</h4>
+                        </div>
+                        <p class="text-[11px] text-atelier-muted mt-1">العميل: ${s.customer} • التاريخ: ${s.date}</p>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-atelier-border">
+                        <div class="text-left">
+                            <span class="text-[10px] text-atelier-muted block">سعر المباع</span>
+                            <span class="text-xs font-bold text-white">${formatMoney(s.totalRevenue)}</span>
+                        </div>
+                        <div class="text-left">
+                            <span class="text-[10px] text-atelier-muted block">التكلفة</span>
+                            <span class="text-xs font-bold text-amber-400">${formatMoney(s.totalCost)}</span>
+                        </div>
+                        <div class="text-left bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+                            <span class="text-[10px] text-emerald-300 block">صافي الربح</span>
+                            <span class="text-xs font-extrabold text-emerald-400">${formatMoney(s.netProfit)}</span>
+                        </div>
+                        <button onclick="deleteSale('${s.id}')" title="حذف السجل" class="text-rose-400 hover:text-rose-300 p-1">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function deleteSale(id) {
+            showConfirm('حذف سجل بيع', 'هل تريد حذف هذه العملية من سجل المبيعات؟', () => {
+                appState.sales = appState.sales.filter(s => s.id !== id);
+                saveState();
+                showToast('تم حذف سجل البيع');
+            });
+        }
+
+        // ==========================================
+        // 10. المساعد الذكي (محلي + Gemini API اختياري)
+        // ==========================================
+        let chatHistory = [];
+
+        function sendQuickPrompt(text) {
+            document.getElementById('ai-chat-input').value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-chat-input');
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            input.value = '';
+            appendChatMessage('user', userText);
+
+            const loadingId = appendLoadingMessage();
+            const sendBtn = document.getElementById('ai-send-btn');
+            sendBtn.disabled = true;
+
+            try {
+                let reply = '';
+                if (cloudConfig.geminiApiKey) {
+                    reply = await callGeminiWithKey(userText, cloudConfig.geminiApiKey);
+                } else {
+                    await new Promise(r => setTimeout(r, 400));
+                    reply = runSmartLocalPerfumeAdvisor(userText);
+                }
+                document.getElementById(loadingId)?.remove();
+                appendChatMessage('ai', reply);
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                const fallback = runSmartLocalPerfumeAdvisor(userText);
+                appendChatMessage('ai', fallback);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        // محرك ذكاء محلي مدمج يحلل مخزون المستخدم وأرقامه فوراً بدون الحاجة لمفتاح API خارجي
+        function runSmartLocalPerfumeAdvisor(query) {
+            const q = query.toLowerCase();
+            const oils = appState.inventory.filter(i => i.category === 'oil');
+            const fixatives = appState.inventory.filter(i => i.category === 'fixative');
+            const alcohols = appState.inventory.filter(i => i.category === 'alcohol');
+            const bottles = appState.inventory.filter(i => i.category === 'bottle');
+
+            // استخراج الأرقام من سؤال المستخدم إن وجدت (مثلاً: 10 زجاجات 50 مل بتركيز 25%)
+            const qtyMatch = q.match(/(\d+)\s*(زجاج|عبو|قطع)/);
+            const volMatch = q.match(/(\d+)\s*(مل|ملل|ml)/);
+            const pctMatch = q.match(/(\d+)\s*%/);
+
+            if (qtyMatch || volMatch || pctMatch || q.includes('طلبية') || q.includes('احسب')) {
+                const count = qtyMatch ? parseInt(qtyMatch[1]) : 1;
+                const vol = volMatch ? parseInt(volMatch[1]) : 50;
+                const pct = pctMatch ? parseFloat(pctMatch[1]) : 25;
+                const fixPct = fixatives.length > 0 ? 2 : 0;
+                const alcPct = Math.max(0, 100 - pct - fixPct);
+
+                const oilPerBottle = (vol * pct) / 100;
+                const fixPerBottle = (vol * fixPct) / 100;
+                const alcPerBottle = (vol * alcPct) / 100;
+
+                const totalOil = oilPerBottle * count;
+                const totalFix = fixPerBottle * count;
+                const totalAlc = alcPerBottle * count;
+
+                const avgOilPrice = oils.length > 0 ? oils.reduce((a, b) => a + b.unitPrice, 0) / oils.length : 4.5;
+                const alcPrice = alcohols[0]?.unitPrice || 0.15;
+                const fixPrice = fixatives[0]?.unitPrice || 6;
+                const botPrice = bottles[0]?.unitPrice || 22;
+
+                const estUnitCost = (oilPerBottle * avgOilPrice) + (fixPerBottle * fixPrice) + (alcPerBottle * alcPrice) + botPrice;
+                const estTotalCost = estUnitCost * count;
+                const suggestedPrice = Math.ceil((estUnitCost * 2.4) / 10) * 10;
+
+                const totalAvailableOil = oils.reduce((a, b) => a + Math.max(0, b.initialQty - b.usedQty), 0);
+                const stockStatus = totalAvailableOil >= totalOil
+                    ? `✅ **المخزون يكفي!** المتاح لديك من الزيوت إجمالاً: **${totalAvailableOil.toFixed(1)} جرام** والمطلوب **${totalOil.toFixed(1)} جرام**.`
+                    : `⚠️ **تنبيه عجز:** المطلوب من الزيت **${totalOil.toFixed(1)} جرام** والمتاح حالياً **${totalAvailableOil.toFixed(1)} جرام** فقط.`;
+
+                return `**تحليل وحساب الطلبية (${count} زجاجة × ${vol} مل بتركيز ${pct}%):**\n\n` +
+                    `• **الزيت العطري للزجاجة:** ${oilPerBottle.toFixed(1)} جرام (الإجمالي للطلبية: **${totalOil.toFixed(1)} جرام**)\n` +
+                    (fixPct > 0 ? `• **المثبت (${fixatives[0].name} ${fixPct}%):** ${fixPerBottle.toFixed(1)} جرام للزجاجة (الإجمالي: **${totalFix.toFixed(1)} جرام**)\n` : '') +
+                    `• **الكحول (${alcPct}%):** ${alcPerBottle.toFixed(1)} مللي للزجاجة (الإجمالي: **${totalAlc.toFixed(1)} مللي**)\n\n` +
+                    `${stockStatus}\n\n` +
+                    `💰 **التكلفة التقديرية للزجاجة:** ${formatMoney(estUnitCost)} (إجمالي الطلبية: **${formatMoney(estTotalCost)}**)\n` +
+                    `🏷️ **سعر البيع المقترح (هامش ربح ممتاز):** **${formatMoney(suggestedPrice)}** للزجاجة.`;
+            }
+
+            if (q.includes('اقترح') || q.includes('تركيبة') || q.includes('ميكس') || q.includes('خلطة')) {
+                if (oils.length === 0) {
+                    return 'مخزون الزيوت فارغ حالياً! أضف زيوتك في تبويب **إدارة المخزون** وسأقترح لك أفضل دمج بينها فوراً.';
+                }
+                const o1 = oils[0];
+                const o2 = oils[1] || oils[0];
+                const isBlend = oils.length >= 2;
+                const vol = 50;
+                const oilAmt = vol * 0.28; // 28%
+                const o1Amt = isBlend ? oilAmt * 0.6 : oilAmt;
+                const o2Amt = isBlend ? oilAmt * 0.4 : 0;
+                const fixAmt = fixatives.length > 0 ? vol * 0.02 : 0;
+                const alcAmt = vol - oilAmt - fixAmt;
+
+                const cost = (o1Amt * o1.unitPrice) + (o2Amt * o2.unitPrice) +
+                    (fixAmt * (fixatives[0]?.unitPrice || 0)) +
+                    (alcAmt * (alcohols[0]?.unitPrice || 0.15)) +
+                    (bottles[0]?.unitPrice || 22);
+                const sell = Math.ceil((cost * 2.5) / 10) * 10;
+
+                return `✨ **تركيبة مقترحة فاخرة (حجم 50 مل - تركيز 28% Extrait):**\n\n` +
+                    (isBlend
+                        ? `• **${o1.name} (60% من الزيت):** ${o1Amt.toFixed(1)} جرام\n• **${o2.name} (40% من الزيت):** ${o2Amt.toFixed(1)} جرام\n`
+                        : `• **${o1.name} (100% من الزيت):** ${o1Amt.toFixed(1)} جرام\n`) +
+                    (fixAmt > 0 ? `• **${fixatives[0].name} (2%):** ${fixAmt.toFixed(1)} جرام لزيادة الثبات والفوحان\n` : '') +
+                    `• **الكحول النقي:** ${alcAmt.toFixed(1)} مللي\n\n` +
+                    `💵 **التكلفة الفعلية من مخزونك:** ${formatMoney(cost)}\n` +
+                    `💎 **سعر البيع المقترح:** ${formatMoney(sell)} (صافي ربح **${formatMoney(sell - cost)}** للزجاجة).\n` +
+                    `⏳ **نصيحة التعتيق:** اترك الخليط في مكان مظلم وبارد لمدة 14 إلى 21 يوماً مع الرج الخفيف يومياً.`;
+            }
+
+            // تحليل عام للمخزون والأرباح
+            const lowItems = appState.inventory.filter(i => (i.initialQty - i.usedQty) <= i.minAlert);
+            const totalRemVal = appState.inventory.reduce((acc, i) => acc + Math.max(0, i.initialQty - i.usedQty) * i.unitPrice, 0);
+            const totalProfit = appState.sales.reduce((acc, s) => acc + Number(s.netProfit || 0), 0);
+
+            return `📊 **تقرير سريع لمشروعك الحالي:**\n\n` +
+                `• **إجمالي قيمة المخزون المتبقي:** ${formatMoney(totalRemVal)}\n` +
+                `• **عدد التركيبات المحفوظة:** ${appState.formulas.length} تركيبة\n` +
+                `• **صافي الأرباح المسجلة حتى الآن:** ${formatMoney(totalProfit)}\n` +
+                (lowItems.length > 0
+                    ? `• ⚠️ **خامات اقتربت من النفاد:** ${lowItems.map(i => `${i.name} (متبقي ${(i.initialQty - i.usedQty).toFixed(1)} ${i.unit})`).join('، ')}.\n`
+                    : `• ✅ **حالة المخزون:** ممتازة ولا توجد نواقص حرجة.\n`) +
+                `\n💡 **نصيحة:** يمكنك سؤالي عن حساب أي طلبية (مثلاً: "احسب 15 زجاجة 50 مل بتركيز 25%") أو طلب اقتراح تركيبة جديدة!`;
+        }
+
+        async function callGeminiWithKey(userQuery, apiKey) {
+            const invSummary = appState.inventory.map(i => {
+                const rem = Math.max(0, i.initialQty - i.usedQty);
+                return `- ${i.name} [${i.category}]: المتبقي ${rem.toFixed(1)} ${i.unit}، السعر ${i.unitPrice} ج.م`;
+            }).join('\n');
+
+            chatHistory.push({ role: 'user', parts: [{ text: userQuery }] });
+
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: chatHistory,
+                    systemInstruction: {
+                        parts: [{ text: `أنت خبير تركيب عطور ومستشار مالي في مصر. المخزون الحالي:\n${invSummary}` }]
+                    }
+                })
+            });
+
+            if (!response.ok) throw new Error('API Error');
+            const result = await response.json();
+            const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('Empty');
+            chatHistory.push({ role: 'model', parts: [{ text }] });
+            return text;
+        }
+
+        function formatMarkdownSimple(text) {
+            return text
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-atelier-gold">$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function appendChatMessage(sender, text) {
+            const container = document.getElementById('ai-chat-messages');
+            const wrapper = document.createElement('div');
+
+            if (sender === 'user') {
+                wrapper.className = 'flex items-start justify-end gap-3';
+                wrapper.innerHTML = `
+                    <div class="bg-atelier-gold/20 border border-atelier-gold/40 rounded-2xl rounded-tl-none p-4 max-w-2xl text-sm leading-relaxed text-white">
+                        ${formatMarkdownSimple(text)}
+                    </div>
+                `;
+            } else {
+                wrapper.className = 'flex items-start gap-3';
+                wrapper.innerHTML = `
+                    <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-atelier-dark shrink-0 mt-1">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div class="bg-atelier-dark border border-atelier-border rounded-2xl rounded-tr-none p-4 max-w-2xl text-sm leading-relaxed text-atelier-cream">
+                        ${formatMarkdownSimple(text)}
+                    </div>
+                `;
+            }
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function appendLoadingMessage() {
+            const id = 'loading-' + Date.now();
+            const container = document.getElementById('ai-chat-messages');
+            const wrapper = document.createElement('div');
+            wrapper.id = id;
+            wrapper.className = 'flex items-start gap-3';
+            wrapper.innerHTML = `
+                <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-atelier-dark shrink-0 mt-1">
+                    <i data-lucide="sparkles" class="w-5 h-5 animate-pulse"></i>
+                </div>
+                <div class="bg-atelier-dark border border-atelier-border rounded-2xl rounded-tr-none p-4 text-xs text-atelier-gold font-bold">
+                    جاري حساب النسب وتحليل البيانات...
+                </div>
+            `;
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+            return id;
+        }
+
+        function clearChat() {
+            chatHistory = [];
+            document.getElementById('ai-chat-messages').innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-atelier-dark shrink-0 mt-1">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div class="bg-atelier-dark border border-atelier-border rounded-2xl rounded-tr-none p-4 max-w-2xl text-sm leading-relaxed text-atelier-cream">
+                        تم بدء محادثة جديدة. كيف يمكنني مساعدتك في تركيباتك أو حساباتك اليوم؟
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 11. التصدير والاستيراد الاحتياطي (JSON Backup)
+        // ==========================================
+        function exportBackup() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `atr-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل النسخة الاحتياطية بنجاح');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.inventory) && Array.isArray(parsed.formulas)) {
+                        appState = parsed;
+                        saveState();
+                        showToast('تم استعادة النسخة الاحتياطية بنجاح!');
+                    } else {
+                        showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                    }
+                } catch (err) {
+                    showToast('تعذر قراءة الملف المرفوع', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ==========================================
+        // 12. التشغيل الأولي
+        // ==========================================
+        function refreshAllViews() {
+            renderDashboard();
+            renderInventory();
+            renderFormulas();
+            renderSales();
+            populateCalculatorDropdowns();
+            populateSalesDropdown();
+            lucide.createIcons();
+        }
+
+        window.onload = function() {
+            refreshAllViews();
+            updateScriptSyncUI(cloudConfig.scriptUrl ? 'synced' : 'disconnected');
+            evaluatePinLockOnStartup();
+            if (cloudConfig.scriptUrl && (!cloudConfig.pinEnabled || !cloudConfig.pinCode || isUnlockedSession)) {
+                pullFromScriptIfNewer();
+            }
+        };
+    </script>
+</body>
+</html>
