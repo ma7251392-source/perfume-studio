@@ -506,7 +506,7 @@
 
     <!-- ==================== 6. المساعد الذكي AI (Context-Aware Gemini Assistant) ==================== -->
     <section id="tab-ai" class="tab-section hidden space-y-4">
-      <div class="rounded-2xl bg-atelier-card border border-atelier-border p-4 sm:p-5 flex flex-col h-[75vh] max-h-[720px]">
+      <div class="rounded-2xl bg-atelier-card border border-atelier-border p-4 sm:p-5 flex flex-col h-[76vh] max-h-[750px]">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-atelier-border pb-3 mb-3">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-black font-black">AI</div>
@@ -515,28 +515,34 @@
                 <h2 class="text-base font-extrabold text-white">مستشار عِطر ستوديو الذكي (Gemini AI)</h2>
                 <span id="aiKeyIndicatorBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">لم يُضف مفتاح API</span>
               </div>
-              <p class="text-[11px] text-emerald-400">مطّلع تلقائياً على مخزونك، الشركات الموردة، تركيباتك، ومبيعاتك</p>
+              <p class="text-[11px] text-emerald-400">مطّلع تلقائياً على مخزونك، الشركات الموردة، تركيباتك، ومبيعاتك • نموذج gemini-3.8-flash</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-atelier-bg border border-atelier-gold/50 hover:bg-atelier-gold hover:text-black text-xs text-atelier-goldLight font-bold transition">
-              🔑 إعداد مفتاح API
+            <button type="button" onclick="toggleAiInlineKeyBar()" class="px-3 py-1.5 rounded-xl bg-atelier-bg border border-atelier-gold/50 hover:bg-atelier-gold hover:text-black text-xs text-atelier-goldLight font-bold transition">
+              🔑 تعديل / تفعيل المفتاح
             </button>
-            <button onclick="clearAiChat()" class="px-3 py-1.5 rounded-xl bg-atelier-bg border border-atelier-border hover:text-red-400 text-xs text-atelier-muted font-bold">
+            <button type="button" onclick="clearAiChat()" class="px-3 py-1.5 rounded-xl bg-atelier-bg border border-atelier-border hover:text-red-400 text-xs text-atelier-muted font-bold">
               مسح المحادثة
             </button>
           </div>
         </div>
 
-        <!-- إدخال سريع للمفتاح مباشرة من شاشة AI لو حابب المستخدم يحطه فوراً -->
-        <div id="aiInlineKeyBar" class="mb-2.5 p-2.5 rounded-xl bg-atelier-bg border border-atelier-gold/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+        <!-- شريط تعديل/حفظ مفتاح Gemini API مباشرة من شاشة المساعد الذكي -->
+        <div id="aiInlineKeyBar" class="mb-2.5 p-3 rounded-xl bg-atelier-bg border border-atelier-gold/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
           <span class="text-xs font-bold text-atelier-goldLight shrink-0">مفتاح Gemini API:</span>
-          <input id="aiInlineKeyInput" type="password" dir="ltr" placeholder="الصق مفتاح AIzaSy... هنا واحفظه"
-            class="flex-1 bg-atelier-card border border-atelier-border focus:border-atelier-gold rounded-lg px-3 py-1.5 text-xs text-white outline-none" />
-          <button type="button" onclick="saveApiKeyFromAnySource('aiInlineKeyInput')"
-            class="px-3.5 py-1.5 rounded-lg gold-gradient text-black font-extrabold text-xs shrink-0">
-            حفظ وتفعيل المفتاح
-          </button>
+          <input id="aiInlineKeyInput" type="password" dir="ltr" placeholder="الصق مفتاح Gemini API هنا (AIzaSy...) واضغط حفظ"
+            class="flex-1 bg-atelier-card border border-atelier-border focus:border-atelier-gold rounded-lg px-3 py-2 text-xs text-white outline-none" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="saveApiKeyFromAnySource('aiInlineKeyInput')"
+              class="px-3.5 py-2 rounded-lg gold-gradient text-black font-extrabold text-xs">
+              حفظ وتفعيل
+            </button>
+            <button type="button" onclick="testGeminiConnectionFromInline()"
+              class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs">
+              اختبار
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-2 shrink-0">
@@ -897,6 +903,9 @@ function doPost(e) {
           <button type="button" onclick="saveApiKeyFromAnySource('settingsGeminiKeyInput')" class="px-4 py-2 rounded-xl gold-gradient text-black font-extrabold text-xs">
             حفظ المفتاح
           </button>
+          <button type="button" onclick="testGeminiConnectionFromSettings()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs">
+            اختبار الاتصال
+          </button>
         </div>
         <p id="settingsApiKeyHint" class="text-[11px] text-atelier-muted"></p>
       </div>
@@ -952,6 +961,7 @@ function doPost(e) {
         pinEnabled: false,
         pinCode: '',
       },
+      syncedGeminiKey: '',
       categories: [],
       inventory: [],
       formulas: [],
@@ -980,6 +990,7 @@ function doPost(e) {
           pinEnabled: false,
           pinCode: '',
         },
+        syncedGeminiKey: '',
         categories: [
           { id: catOils, name: 'زيوت عطرية', role: 'ingredient' },
           { id: catSolvents, name: 'كحول ومذيبات ومثبتات', role: 'solvent' },
@@ -1046,6 +1057,7 @@ function doPost(e) {
       const candidates = [
         deviceConfig.geminiKey,
         localStorage.getItem(DEDICATED_GEMINI_KEY_STORAGE),
+        appState.syncedGeminiKey,
       ];
       for (const c of candidates) {
         const clean = sanitizeApiKey(c);
@@ -1057,6 +1069,7 @@ function doPost(e) {
     function persistGeminiKey(rawKey) {
       const clean = sanitizeApiKey(rawKey);
       deviceConfig.geminiKey = clean;
+      appState.syncedGeminiKey = clean;
       try {
         if (clean) {
           localStorage.setItem(DEDICATED_GEMINI_KEY_STORAGE, clean);
@@ -1067,8 +1080,22 @@ function doPost(e) {
         console.warn('Storage write warning:', err);
       }
       saveDeviceConfig();
+      saveAppToStorage(true);
       refreshGeminiKeyIndicators();
       return clean;
+    }
+
+    function toggleAiInlineKeyBar() {
+      const bar = document.getElementById('aiInlineKeyBar');
+      if (!bar) return;
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        const inp = document.getElementById('aiInlineKeyInput');
+        if (inp) {
+          inp.value = getActiveGeminiKey();
+          inp.focus();
+        }
+      }
     }
 
     function saveApiKeyFromAnySource(inputId) {
@@ -1081,7 +1108,6 @@ function doPost(e) {
         return;
       }
 
-      // مزامنة قيمة الحقلين في واجهة AI والإعدادات
       const aiInput = document.getElementById('aiInlineKeyInput');
       const setInput = document.getElementById('settingsGeminiKeyInput');
       if (aiInput) aiInput.value = clean;
@@ -1097,6 +1123,8 @@ function doPost(e) {
       const badgeSet = document.getElementById('settingsApiKeyStatusBadge');
       const hintSet = document.getElementById('settingsApiKeyHint');
       const inlineBar = document.getElementById('aiInlineKeyBar');
+      const aiInput = document.getElementById('aiInlineKeyInput');
+      const setInput = document.getElementById('settingsGeminiKeyInput');
 
       if (key) {
         const masked = key.length > 8 ? `${key.slice(0, 6)}...${key.slice(-4)}` : 'مفعل';
@@ -1109,8 +1137,10 @@ function doPost(e) {
           badgeSet.textContent = `محفوظ (${masked})`;
         }
         if (hintSet) {
-          hintSet.textContent = `المفتاح جاهز للاستخدام مع موديل gemini-3.8-flash (${masked}).`;
+          hintSet.textContent = `المفتاح جاهز للاستخدام مع نموذج gemini-3.8-flash (${masked}).`;
         }
+        if (aiInput && !aiInput.value) aiInput.value = key;
+        if (setInput && !setInput.value) setInput.value = key;
         if (inlineBar) {
           inlineBar.classList.add('hidden');
         }
@@ -1139,13 +1169,6 @@ function doPost(e) {
         if (savedDevice) {
           deviceConfig = { ...deviceConfig, ...JSON.parse(savedDevice) };
         }
-        const dedicatedKey = sanitizeApiKey(localStorage.getItem(DEDICATED_GEMINI_KEY_STORAGE));
-        if (dedicatedKey && !deviceConfig.geminiKey) {
-          deviceConfig.geminiKey = dedicatedKey;
-        } else if (deviceConfig.geminiKey) {
-          deviceConfig.geminiKey = sanitizeApiKey(deviceConfig.geminiKey);
-          localStorage.setItem(DEDICATED_GEMINI_KEY_STORAGE, deviceConfig.geminiKey);
-        }
 
         const savedData = localStorage.getItem(LOCAL_DATA_KEY);
         if (savedData) {
@@ -1158,6 +1181,17 @@ function doPost(e) {
         } else {
           appState = buildStarterState();
           saveAppToStorage(false);
+        }
+
+        const bestKey =
+          sanitizeApiKey(deviceConfig.geminiKey) ||
+          sanitizeApiKey(localStorage.getItem(DEDICATED_GEMINI_KEY_STORAGE)) ||
+          sanitizeApiKey(appState.syncedGeminiKey);
+
+        if (bestKey) {
+          deviceConfig.geminiKey = bestKey;
+          appState.syncedGeminiKey = bestKey;
+          localStorage.setItem(DEDICATED_GEMINI_KEY_STORAGE, bestKey);
         }
       } catch (err) {
         console.error(err);
@@ -1330,6 +1364,9 @@ function doPost(e) {
               ...remote,
               security: { pinEnabled: false, pinCode: '', ...(remote.security || {}) },
             };
+            if (appState.syncedGeminiKey && !getActiveGeminiKey()) {
+              persistGeminiKey(appState.syncedGeminiKey);
+            }
             localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(appState));
             renderAll();
             evaluatePinLockOnStartup();
@@ -2828,6 +2865,32 @@ ${frmLines.join('\n') || 'لا يوجد تركيبات'}
       return { ok: false, error: lastErrMsg || 'تعذر الاتصال بنماذج Gemini', modelUsed: modelsToTry[0] };
     }
 
+    async function testGeminiConnectionFromInline() {
+      const inputEl = document.getElementById('aiInlineKeyInput');
+      const rawKey = inputEl ? inputEl.value : '';
+      const apiKey = persistGeminiKey(rawKey) || getActiveGeminiKey();
+
+      if (!apiKey) {
+        showToast('أدخل مفتاح Gemini API أولاً', 'error');
+        return;
+      }
+
+      showToast('⏳ جاري اختبار الاتصال بنموذج gemini-3.8-flash...', 'info');
+      const result = await callGeminiWithFallback(
+        apiKey,
+        {
+          contents: [{ role: 'user', parts: [{ text: 'رد بكلمة واحدة فقط: متصل' }] }],
+        },
+        'gemini-3.8-flash'
+      );
+
+      if (result.ok) {
+        showToast(`✅ نجح الاتصال عبر ${result.modelUsed}`, 'success');
+      } else {
+        showToast(`❌ فشل الاتصال: ${result.error}`, 'error');
+      }
+    }
+
     async function testGeminiConnectionFromSettings() {
       const inputEl = document.getElementById('settingsGeminiKeyInput');
       const rawKey = inputEl ? inputEl.value : '';
@@ -2869,7 +2932,8 @@ ${frmLines.join('\n') || 'لا يوجد تركيبات'}
       const apiKey = getActiveGeminiKey();
       if (!apiKey) {
         refreshGeminiKeyIndicators();
-        showToast('لم يتم العثور على مفتاح Gemini API محفوظ؛ الصقه في خانة المفتاح واضغط "حفظ وتفعيل المفتاح"', 'error');
+        showToast('لم يتم العثور على مفتاح Gemini API محفوظ؛ الصقه في خانة المفتاح واضغط "حفظ وتفعيل"', 'error');
+        document.getElementById('aiInlineKeyBar')?.classList.remove('hidden');
         document.getElementById('aiInlineKeyInput')?.focus();
         return;
       }
