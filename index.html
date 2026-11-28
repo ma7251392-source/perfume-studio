@@ -911,14 +911,22 @@ function doPost(e) {
 
       <!-- قسم 3: مفتاح Gemini AI -->
       <div class="p-4 rounded-2xl bg-atelier-bg border border-atelier-border space-y-2.5">
-        <h4 class="text-sm font-extrabold text-atelier-goldLight">3. مفتاح الذكاء الاصطناعي (Gemini API Key)</h4>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm font-extrabold text-atelier-goldLight">3. مفتاح الذكاء الاصطناعي (Gemini API Key)</h4>
+          <span id="settingsGeminiKeyStatus" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-atelier-card text-atelier-muted">غير محفوظ</span>
+        </div>
+        <p class="text-[11px] text-atelier-muted">يُحفظ المفتاح بأمان ويُنظّف تلقائياً من المسافات الزائدة، ويمكنك اختبار اتصاله مباشرة قبل الدردشة.</p>
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="settingsGeminiKeyInput" type="password" dir="ltr" placeholder="AIzaSy..."
             class="flex-1 bg-atelier-card border border-atelier-border focus:border-atelier-gold rounded-xl px-3.5 py-2 text-xs text-white outline-none" />
-          <button type="button" onclick="saveGeminiKeySetting()" class="px-4 py-2 rounded-xl gold-gradient text-black font-extrabold text-xs">
+          <button type="button" onclick="saveGeminiKeySetting()" class="px-4 py-2 rounded-xl gold-gradient text-black font-extrabold text-xs shrink-0">
             حفظ المفتاح
           </button>
+          <button type="button" onclick="testGeminiApiConnection()" id="testGeminiKeyBtn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shrink-0">
+            اختبار الاتصال
+          </button>
         </div>
+        <p id="geminiKeyDiagnosticText" class="text-[11px] text-atelier-muted"></p>
       </div>
 
       <!-- قسم 4: النسخ الاحتياطي اليدوي JSON -->
@@ -958,6 +966,7 @@ function doPost(e) {
   <script>
     const LOCAL_DATA_KEY = 'perfume_atelier_pro_v2_data';
     const LOCAL_DEVICE_KEY = 'perfume_atelier_pro_v2_device';
+    const DEDICATED_GEMINI_KEY_STORAGE = 'perfume_atelier_gemini_api_key';
 
     // إعدادات الجهاز المحلي (رابط السكربت ومفتاح AI وحالة فتح القفل في الجلسة)
     let deviceConfig = {
@@ -1060,12 +1069,66 @@ function doPost(e) {
     }
 
     // ==================== تحميل وحفظ البيانات ====================
+    function sanitizeApiKey(rawKey) {
+      if (!rawKey || typeof rawKey !== 'string') return '';
+      return rawKey.replace(/[\s\u200B-\u200D\uFEFF]/g, '').trim();
+    }
+
+    function getResolvedGeminiApiKey() {
+      const fromDevice = sanitizeApiKey(deviceConfig.geminiKey);
+      if (fromDevice) return fromDevice;
+
+      try {
+        const fromDedicated = sanitizeApiKey(localStorage.getItem(DEDICATED_GEMINI_KEY_STORAGE) || '');
+        if (fromDedicated) {
+          deviceConfig.geminiKey = fromDedicated;
+          return fromDedicated;
+        }
+      } catch (_) {}
+
+      try {
+        const rawLocalData = localStorage.getItem(LOCAL_DATA_KEY);
+        if (rawLocalData) {
+          const parsed = JSON.parse(rawLocalData);
+          const fromState = sanitizeApiKey(parsed?.geminiKey || parsed?.settings?.geminiKey || '');
+          if (fromState) {
+            deviceConfig.geminiKey = fromState;
+            return fromState;
+          }
+        }
+      } catch (_) {}
+
+      return '';
+    }
+
+    function persistGeminiApiKey(rawKey) {
+      const cleanKey = sanitizeApiKey(rawKey);
+      deviceConfig.geminiKey = cleanKey;
+      try {
+        if (cleanKey) {
+          localStorage.setItem(DEDICATED_GEMINI_KEY_STORAGE, cleanKey);
+        } else {
+          localStorage.removeItem(DEDICATED_GEMINI_KEY_STORAGE);
+        }
+      } catch (_) {}
+      saveDeviceConfig();
+      return cleanKey;
+    }
+
+    function formatMaskedKey(key) {
+      if (!key) return '';
+      if (key.length <= 8) return '••••';
+      return `${key.slice(0, 6)}...${key.slice(-4)}`;
+    }
+
     function loadAppFromStorage() {
       try {
         const savedDevice = localStorage.getItem(LOCAL_DEVICE_KEY);
         if (savedDevice) {
           deviceConfig = { ...deviceConfig, ...JSON.parse(savedDevice) };
         }
+        deviceConfig.geminiKey = getResolvedGeminiApiKey();
+
         const savedData = localStorage.getItem(LOCAL_DATA_KEY);
         if (savedData) {
           const parsed = JSON.parse(savedData);
@@ -2749,10 +2812,18 @@ ${frmLines.join('\n') || 'لا يوجد تركيبات'}
       sendBtn.disabled = true;
       sendBtn.textContent = '...';
 
-      // لو مفتاح Gemini غير مضاف نقدم رداً ذكياً محلياً من البيانات مع تنبيه لإضافة المفتاح للردود المفتوحة
-      if (!deviceConfig.geminiKey) {
-        const localSmartReply = buildSmartFallbackReply(question);
-        appState.aiHistory.push({ role: 'assistant', text: localSmartReply });
+      const activeApiKey = getResolvedGeminiApiKey();
+
+      // إذا لم يكن هناك مفتاح محفوظ إطلاقاً، نوضح للمستخدم كيفية حفظه في الإعدادات
+      if (!activeApiKey) {
+        const missingKeyReply = `⚠️ **مفيش مفتاح Gemini API محفوظ حالياً.**
+عشان أقدر أرد عليك في أي استشارة مفتوحة أو تحليل عميق أو اقتراح تركيبات من مخزونك:
+1. اضغط على **الإعدادات والربط** من الأعلى (أو زر **🔑 مفتاح API**).
+2. الصق مفتاح **Gemini API** (الذي يبدأ بـ \`AIza\`) في خانة **مفتاح الذكاء الاصطناعي** واضغط **حفظ المفتاح**.
+3. يمكنك أيضاً الضغط على **اختبار الاتصال** للتأكد من جاهزية المفتاح ثم أعد إرسال سؤالك.
+
+${buildSmartFallbackReply(question)}`;
+        appState.aiHistory.push({ role: 'assistant', text: missingKeyReply });
         saveAppToStorage(false);
         renderAiChatHistory();
         sendBtn.disabled = false;
@@ -2773,7 +2844,7 @@ ${buildFullAtelierContextForAI()}`;
         }));
 
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(deviceConfig.geminiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeApiKey)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -2785,16 +2856,24 @@ ${buildFullAtelierContextForAI()}`;
         );
 
         const data = await res.json();
-        const replyText =
-          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-          'تعذر الحصول على رد من Gemini حالياً، تأكد من صحة مفتاح API في الإعدادات.';
 
-        appState.aiHistory.push({ role: 'assistant', text: replyText });
+        if (!res.ok) {
+          const apiErrMsg = data?.error?.message || `رمز استجابة غير ناجح (${res.status})`;
+          appState.aiHistory.push({
+            role: 'assistant',
+            text: `❌ **رفض خادم Gemini الطلب (${res.status}):**\n${apiErrMsg}\n\nتأكد من صلاحية المفتاح (${formatMaskedKey(activeApiKey)}) أو رصيد/حدود الاستخدام (Quota) في Google AI Studio.`,
+          });
+        } else {
+          const replyText =
+            data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+            'تم استلام استجابة فارغة من Gemini، حاول إعادة صياغة السؤال.';
+          appState.aiHistory.push({ role: 'assistant', text: replyText });
+        }
       } catch (err) {
         console.error(err);
         appState.aiHistory.push({
           role: 'assistant',
-          text: 'حدث خطأ في الاتصال بخادم الذكاء الاصطناعي. تأكد من الإنترنت وصحة مفتاح Gemini API في الإعدادات.',
+          text: '❌ حدث خطأ في الاتصال بشبكة الإنترنت أو أثناء الوصول إلى خادم Gemini API. حاول مرة أخرى بعد التحقق من الاتصال.',
         });
       }
 
@@ -2816,11 +2895,31 @@ ${low.length > 0 ? `• ⚠️ **نواقص تحتاج تعبئة:** ${low.map((
     }
 
     // ==================== 7. الإعدادات والمزامنة وقفل PIN الموحد ====================
+    function refreshGeminiKeyStatusUI() {
+      const key = getResolvedGeminiApiKey();
+      const statusBadge = document.getElementById('settingsGeminiKeyStatus');
+      const diagText = document.getElementById('geminiKeyDiagnosticText');
+      if (!statusBadge || !diagText) return;
+
+      if (key) {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300';
+        statusBadge.textContent = `محفوظ (${formatMaskedKey(key)})`;
+        diagText.className = 'text-[11px] text-emerald-300';
+        diagText.textContent = `المفتاح جاهز ومُنظّف (${key.length} حرف). اضغط "اختبار الاتصال" للتحقق من استجابة Google.`;
+      } else {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300';
+        statusBadge.textContent = 'غير محفوظ';
+        diagText.className = 'text-[11px] text-atelier-muted';
+        diagText.textContent = 'لم يتم حفظ مفتاح Gemini API بعد.';
+      }
+    }
+
     function openSettingsModal() {
       document.getElementById('settingsScriptUrlInput').value = deviceConfig.scriptUrl || '';
-      document.getElementById('settingsGeminiKeyInput').value = deviceConfig.geminiKey || '';
+      document.getElementById('settingsGeminiKeyInput').value = getResolvedGeminiApiKey();
       document.getElementById('settingsNewPinInput').value = '';
       updateSettingsPinBadge();
+      refreshGeminiKeyStatusUI();
 
       document.getElementById('settingsModal').classList.remove('hidden');
       document.getElementById('settingsModal').classList.add('flex');
@@ -2894,9 +2993,67 @@ ${low.length > 0 ? `• ⚠️ **نواقص تحتاج تعبئة:** ${low.map((
     }
 
     function saveGeminiKeySetting() {
-      deviceConfig.geminiKey = document.getElementById('settingsGeminiKeyInput').value.trim();
-      saveDeviceConfig();
-      showToast('تم حفظ مفتاح Gemini AI بنجاح 🤖', 'success');
+      const rawVal = document.getElementById('settingsGeminiKeyInput').value;
+      const cleanKey = persistGeminiApiKey(rawVal);
+      document.getElementById('settingsGeminiKeyInput').value = cleanKey;
+      refreshGeminiKeyStatusUI();
+
+      if (!cleanKey) {
+        showToast('تم مسح مفتاح Gemini API', 'info');
+        return;
+      }
+      showToast(`تم حفظ مفتاح Gemini API بنجاح (${formatMaskedKey(cleanKey)}) 🤖`, 'success');
+    }
+
+    async function testGeminiApiConnection() {
+      const inputVal = document.getElementById('settingsGeminiKeyInput').value;
+      const keyToTest = persistGeminiApiKey(inputVal) || getResolvedGeminiApiKey();
+      document.getElementById('settingsGeminiKeyInput').value = keyToTest;
+      refreshGeminiKeyStatusUI();
+
+      if (!keyToTest) {
+        showToast('أدخل مفتاح Gemini API أولاً لاختباره', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('testGeminiKeyBtn');
+      const diagText = document.getElementById('geminiKeyDiagnosticText');
+      const prevLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'جاري الاختبار...';
+      diagText.className = 'text-[11px] text-sky-300';
+      diagText.textContent = 'جاري إرسال طلب اختبار سريع إلى Gemini API...';
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyToTest)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: 'قل كلمة: متصل بنجاح' }] }],
+            }),
+          }
+        );
+        const data = await res.json();
+        if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+          diagText.className = 'text-[11px] text-emerald-400 font-bold';
+          diagText.textContent = `✅ اتصال ناجح! رد Gemini: ${data.candidates[0].content.parts[0].text.trim()}`;
+          showToast('تم التحقق من مفتاح Gemini API بنجاح ✅', 'success');
+        } else {
+          const errDetail = data?.error?.message || `خطأ HTTP ${res.status}`;
+          diagText.className = 'text-[11px] text-red-400 font-bold';
+          diagText.textContent = `❌ فشل الاختبار: ${errDetail}`;
+          showToast('فشل التحقق من مفتاح Gemini API', 'error');
+        }
+      } catch (err) {
+        diagText.className = 'text-[11px] text-red-400 font-bold';
+        diagText.textContent = '❌ تعذر الوصول إلى خادم Gemini API، تحقق من الإنترنت أو إعدادات الشبكة.';
+        showToast('خطأ في الاتصال بالشبكة', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevLabel;
+      }
     }
 
     function exportJsonBackup() {
