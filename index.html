@@ -42,7 +42,6 @@
       color: #F8F6F0;
       overflow-x: hidden;
     }
-    /* تخصيص شريط التمرير */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -111,7 +110,6 @@
   <!-- ==================== الشريط العلوي (Header) ==================== -->
   <header class="sticky top-0 z-30 bg-atelier-bg/90 backdrop-blur-md border-b border-atelier-border">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- الشعار -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-black font-black text-xl shadow-md shrink-0">
           عِـ
@@ -122,16 +120,13 @@
         </div>
       </div>
 
-      <!-- حالة المزامنة وأزرار التحكم السريعة -->
       <div class="flex items-center gap-2 flex-wrap">
-        <!-- مؤشر حالة المزامنة -->
         <button onclick="openSettingsModal()" id="syncStatusBadge" title="حالة المزامنة مع Google Drive"
           class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-atelier-card border border-atelier-border hover:border-atelier-gold/50 text-xs font-semibold transition">
           <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
           <span id="syncStatusText">حفظ محلي</span>
         </button>
 
-        <!-- زر مزامنة فورية -->
         <button onclick="syncNowManual()" id="manualSyncBtn" title="مزامنة الآن مع Google Drive"
           class="p-2 rounded-xl bg-atelier-card border border-atelier-border hover:border-atelier-gold text-atelier-goldLight transition">
           <svg id="syncSpinnerIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -139,7 +134,6 @@
           </svg>
         </button>
 
-        <!-- زر القفل السريع -->
         <button onclick="lockAppImmediately()" title="قفل التطبيق فوراً"
           class="p-2 rounded-xl bg-atelier-card border border-atelier-border hover:border-atelier-gold text-atelier-muted hover:text-atelier-goldLight transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -147,7 +141,6 @@
           </svg>
         </button>
 
-        <!-- زر الإعدادات -->
         <button onclick="openSettingsModal()"
           class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-atelier-card border border-atelier-gold/40 hover:bg-atelier-gold hover:text-black text-atelier-goldLight text-xs font-bold transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -202,7 +195,6 @@
         </div>
       </div>
 
-      <!-- بطاقات المؤشرات الرئيسية -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-2xl bg-atelier-card border border-atelier-border p-5">
           <div class="flex items-center justify-between text-atelier-muted text-xs font-bold mb-2">
@@ -241,7 +233,6 @@
         </div>
       </div>
 
-      <!-- توزيع رأس المال حسب الأقسام المخصصة + نواقص المخزون -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="rounded-2xl bg-atelier-card border border-atelier-border p-5">
           <div class="flex items-center justify-between mb-4">
@@ -278,7 +269,6 @@
         </div>
       </div>
 
-      <!-- شريط البحث والفلاتر الديناميكية -->
       <div class="rounded-2xl bg-atelier-card border border-atelier-border p-4 space-y-3">
         <div class="flex flex-col sm:flex-row gap-3">
           <input id="inventorySearchInput" oninput="renderInventory()" type="text"
@@ -292,12 +282,9 @@
             <option value="name">ترتيب أبجدي</option>
           </select>
         </div>
-
-        <!-- تبويبات الأقسام المخصصة (تتبني تلقائياً) -->
         <div id="inventoryCategoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
       </div>
 
-      <!-- شبكة بطاقات المخزون -->
       <div id="inventoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
@@ -313,7 +300,6 @@
         </button>
       </div>
 
-      <!-- اختيار وضع الحاسبة -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button id="modePerfumeBtn" onclick="setCalculatorMode('perfume')"
           class="p-4 rounded-2xl border-2 text-right transition flex items-start gap-3">
@@ -335,9 +321,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- عمود الإدخال (2/3) -->
         <div class="lg:col-span-2 space-y-5">
-          <!-- بيانات التركيبة والعبوة -->
           <div class="rounded-2xl bg-atelier-card border border-atelier-border p-5 space-y-4">
             <h3 class="text-base font-extrabold text-atelier-goldLight border-b border-atelier-border pb-2.5">1. بيانات المنتج والعبوة الأساسية</h3>
 
@@ -356,7 +340,6 @@
               </div>
             </div>
 
-            <!-- سعة العبوة الحرة (تظهر بوضوح في وضع العطور ومتاحة دائماً) -->
             <div id="calcVolumeWrapper" class="space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="text-xs font-bold text-atelier-muted">حجم / سعة العبوة الحر (مللي / جرام) — اكتب أي رقم:</label>
@@ -387,7 +370,6 @@
             </div>
           </div>
 
-          <!-- 2. المكونات (تتغير حسب الوضع: نسب مئوية أو كميات حرة متعددة) -->
           <div class="rounded-2xl bg-atelier-card border border-atelier-border p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-atelier-border pb-2.5">
               <h3 id="calcIngredientsHeading" class="text-base font-extrabold text-atelier-goldLight">2. الزيوت العطرية والمثبت والكحول</h3>
@@ -397,10 +379,8 @@
               </button>
             </div>
 
-            <!-- قائمة المكونات الديناميكية -->
             <div id="calcIngredientsList" class="space-y-3"></div>
 
-            <!-- قسم الكحول / المذيب المكمل (يظهر في وضع العطور فقط) -->
             <div id="calcSolventBox" class="p-3.5 rounded-xl bg-atelier-bg border border-atelier-border space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="text-xs font-bold text-sky-300">المذيب / الكحول المكمل تلقائياً (باقي النسبة):</label>
@@ -412,7 +392,6 @@
             </div>
           </div>
 
-          <!-- 3. خيارات التغليف الجانبية القابلة للتعديل (شنط، أكياس، استيكرات، كروت...) -->
           <div class="rounded-2xl bg-atelier-card border border-atelier-border p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-atelier-border pb-2.5">
               <div>
@@ -428,12 +407,9 @@
           </div>
         </div>
 
-        <!-- عمود الملخص والتسعير والتنفيذ (1/3) -->
         <div class="space-y-4">
           <div class="rounded-2xl bg-atelier-card border border-atelier-gold/40 p-5 sticky top-28 space-y-4 shadow-xl">
             <h3 class="text-lg font-extrabold gold-text border-b border-atelier-border pb-2.5">ملخص المقادير والتكلفة</h3>
-
-            <!-- جدول المقادير المحسوبة -->
             <div id="calcSummaryBreakdown" class="space-y-2 text-xs max-h-60 overflow-y-auto"></div>
 
             <div class="border-t border-atelier-border pt-3 space-y-2 text-sm">
@@ -451,7 +427,6 @@
               </div>
             </div>
 
-            <!-- تسعير البيع وحساب الربح -->
             <div class="p-3.5 rounded-xl bg-atelier-bg border border-atelier-border space-y-2.5">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-bold text-atelier-muted">سعر بيع العبوة الواحدة (ج.م):</label>
@@ -472,10 +447,8 @@
               </div>
             </div>
 
-            <!-- تحذير نقص المخزون إن وجد -->
             <div id="calcStockWarningBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs leading-relaxed"></div>
 
-            <!-- أزرار الحفظ والتصنيع -->
             <div class="flex flex-col gap-2.5 pt-1">
               <button type="button" onclick="saveFormulaToBook()"
                 class="w-full py-3 rounded-xl bg-atelier-cardHover hover:bg-atelier-gold hover:text-black border border-atelier-gold/50 text-atelier-goldLight font-extrabold text-sm transition">
@@ -538,13 +511,16 @@
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-black font-black">AI</div>
             <div>
-              <h2 class="text-base font-extrabold text-white">مستشار عِطر ستوديو الذكي (Gemini AI)</h2>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base font-extrabold text-white">مستشار عِطر ستوديو الذكي (Gemini AI)</h2>
+                <span id="aiKeyIndicatorBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">لم يُضف مفتاح API</span>
+              </div>
               <p class="text-[11px] text-emerald-400">مطّلع تلقائياً على مخزونك، الشركات الموردة، تركيباتك، ومبيعاتك</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-atelier-bg border border-atelier-border hover:border-atelier-gold text-xs text-atelier-goldLight font-bold">
-              🔑 مفتاح API
+            <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-atelier-bg border border-atelier-gold/50 hover:bg-atelier-gold hover:text-black text-xs text-atelier-goldLight font-bold transition">
+              🔑 إعداد مفتاح API
             </button>
             <button onclick="clearAiChat()" class="px-3 py-1.5 rounded-xl bg-atelier-bg border border-atelier-border hover:text-red-400 text-xs text-atelier-muted font-bold">
               مسح المحادثة
@@ -552,7 +528,17 @@
           </div>
         </div>
 
-        <!-- أسئلة سريعة مقترحة -->
+        <!-- إدخال سريع للمفتاح مباشرة من شاشة AI لو حابب المستخدم يحطه فوراً -->
+        <div id="aiInlineKeyBar" class="mb-2.5 p-2.5 rounded-xl bg-atelier-bg border border-atelier-gold/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          <span class="text-xs font-bold text-atelier-goldLight shrink-0">مفتاح Gemini API:</span>
+          <input id="aiInlineKeyInput" type="password" dir="ltr" placeholder="الصق مفتاح AIzaSy... هنا واحفظه"
+            class="flex-1 bg-atelier-card border border-atelier-border focus:border-atelier-gold rounded-lg px-3 py-1.5 text-xs text-white outline-none" />
+          <button type="button" onclick="saveApiKeyFromAnySource('aiInlineKeyInput')"
+            class="px-3.5 py-1.5 rounded-lg gold-gradient text-black font-extrabold text-xs shrink-0">
+            حفظ وتفعيل المفتاح
+          </button>
+        </div>
+
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-2 shrink-0">
           <button onclick="askQuickAi('حلل مخزوني الحالي بالكامل وقولي إيه النواقص وإيه أكتر أصناف محققة أرباح')" class="shrink-0 px-3 py-1.5 rounded-xl bg-atelier-bg hover:border-atelier-gold border border-atelier-border text-xs text-atelier-cream transition">
             📊 تحليل شامل لمخزوني وأرباحي
@@ -568,10 +554,8 @@
           </button>
         </div>
 
-        <!-- رسائل المحادثة -->
         <div id="aiChatMessages" class="flex-1 overflow-y-auto space-y-3 p-2"></div>
 
-        <!-- صندوق الإدخال -->
         <form onsubmit="handleAiChatSubmit(event)" class="mt-3 pt-3 border-t border-atelier-border flex gap-2">
           <input id="aiChatInput" type="text" placeholder="اسأل المساعد الذكي في أي حاجة تخص شغلك، تركيباتك، مخزونك، أو أي استشارة..."
             class="flex-1 bg-atelier-bg border border-atelier-border focus:border-atelier-gold rounded-xl px-4 py-3 text-sm text-white outline-none" />
@@ -655,7 +639,6 @@
           </div>
         </div>
 
-        <!-- حاسبة السعر الذكية ثنائية الاتجاه -->
         <div class="p-3.5 rounded-2xl bg-atelier-bg border border-atelier-border space-y-2.5">
           <p class="text-[11px] text-atelier-gold font-bold">💡 اكتب سعر الوحدة الواحدة أو إجمالي سعر الشراء وسيُحسب الآخر تلقائياً:</p>
           <div class="grid grid-cols-2 gap-3">
@@ -684,7 +667,7 @@
     </div>
   </div>
 
-  <!-- 2. نافذة إدارة الأقسام الديناميكية (Custom Categories Modal) -->
+  <!-- 2. نافذة إدارة الأقسام الديناميكية -->
   <div id="categoriesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-3xl bg-atelier-card border border-atelier-gold/40 p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-atelier-border pb-3">
@@ -692,8 +675,7 @@
         <button onclick="closeCategoriesModal()" class="text-atelier-muted hover:text-white text-xl font-bold">✕</button>
       </div>
 
-      <!-- إضافة قسم جديد -->
-      <form onsubmit="addCustomCategory(event)" class="flex gap-2">
+      <form onsubmit="addCustomCategory(event)" class="flex flex-col sm:flex-row gap-2">
         <input id="newCategoryNameInput" type="text" required placeholder="اسم القسم الجديد (مثال: خامات مزيل عرق)"
           class="flex-1 bg-atelier-bg border border-atelier-border focus:border-atelier-gold rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
         <select id="newCategoryRoleSelect" title="طبيعة القسم في الحاسبة"
@@ -712,7 +694,7 @@
     </div>
   </div>
 
-  <!-- 3. نافذة إعادة التعبئة السريعة (Restock Modal) -->
+  <!-- 3. نافذة إعادة التعبئة السريعة -->
   <div id="restockModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-3xl bg-atelier-card border border-atelier-gold/40 p-6 shadow-2xl space-y-4">
       <h3 class="text-lg font-extrabold gold-text">إعادة تعبئة المخزون</h3>
@@ -745,7 +727,6 @@
         <button onclick="closeSaleModal()" class="text-atelier-muted hover:text-white text-xl font-bold">✕</button>
       </div>
 
-      <!-- تبديل نوع البيع -->
       <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-atelier-bg border border-atelier-border">
         <button type="button" id="saleTabRegistered" onclick="switchSaleModalMode('registered')" class="py-2 rounded-lg text-xs font-extrabold transition">
           📖 تركيبة محفوظة
@@ -756,7 +737,6 @@
       </div>
 
       <form onsubmit="submitSaleRecord(event)" class="space-y-4">
-        <!-- وضع 1: تركيبة محفوظة -->
         <div id="saleRegisteredSection" class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-atelier-muted mb-1">اختر التركيبة المحفوظة *</label>
@@ -770,7 +750,6 @@
           </label>
         </div>
 
-        <!-- وضع 2: بيع فوري غير مسجل (يطلب المكونات وسعر البيع ويحسب التكلفة والمكسب) -->
         <div id="saleInstantSection" class="hidden space-y-3">
           <div>
             <label class="block text-xs font-bold text-atelier-muted mb-1">اسم المنتج / التركيبة المباعة *</label>
@@ -795,7 +774,6 @@
           </label>
         </div>
 
-        <!-- الكمية وسعر البيع وملخص التكلفة والربح -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-atelier-border">
           <div>
             <label class="block text-xs font-bold text-atelier-muted mb-1">الكمية المباعة (عدد القطع) *</label>
@@ -809,7 +787,6 @@
           </div>
         </div>
 
-        <!-- بطاقة حساب التكلفة والمكسب الفوري -->
         <div class="p-3.5 rounded-2xl bg-atelier-bg border border-atelier-gold/30 grid grid-cols-3 gap-2 text-center">
           <div>
             <div class="text-[11px] text-atelier-muted">إجمالي التكلفة</div>
@@ -843,7 +820,7 @@
         <button onclick="closeSettingsModal()" class="text-atelier-muted hover:text-white text-xl font-bold">✕</button>
       </div>
 
-      <!-- قسم 1: المزامنة مع Google Drive عبر Apps Script -->
+      <!-- 1. المزامنة مع Google Drive -->
       <div class="p-4 rounded-2xl bg-atelier-bg border border-atelier-border space-y-3">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-extrabold text-atelier-goldLight">1. المزامنة التلقائية مع Google Drive (Apps Script)</h4>
@@ -860,7 +837,6 @@
           </button>
         </div>
 
-        <!-- صندوق كود Google Apps Script القابل للنسخ -->
         <div id="appsScriptCodeBox" class="hidden space-y-2 pt-2 border-t border-atelier-border">
           <div class="flex items-center justify-between">
             <span class="text-[11px] text-atelier-muted">انسخ هذا الكود وضعه في script.google.com ثم انشره بصلاحية Anyone:</span>
@@ -890,7 +866,7 @@ function doPost(e) {
         </div>
       </div>
 
-      <!-- قسم 2: رمز القفل الموحد عبر جميع الأجهزة -->
+      <!-- 2. رمز القفل الموحد -->
       <div class="p-4 rounded-2xl bg-atelier-bg border border-atelier-border space-y-3">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-extrabold text-atelier-goldLight">2. رمز القفل الموحد (يتزامن في كل الأجهزة)</h4>
@@ -909,27 +885,23 @@ function doPost(e) {
         </div>
       </div>
 
-      <!-- قسم 3: مفتاح Gemini AI -->
+      <!-- 3. مفتاح Gemini AI -->
       <div class="p-4 rounded-2xl bg-atelier-bg border border-atelier-border space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
           <h4 class="text-sm font-extrabold text-atelier-goldLight">3. مفتاح الذكاء الاصطناعي (Gemini API Key)</h4>
-          <span id="settingsGeminiKeyStatus" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-atelier-card text-atelier-muted">غير محفوظ</span>
+          <span id="settingsApiKeyStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">غير محفوظ</span>
         </div>
-        <p class="text-[11px] text-atelier-muted">يُحفظ المفتاح بأمان ويُنظّف تلقائياً من المسافات الزائدة، ويمكنك اختبار اتصاله مباشرة قبل الدردشة.</p>
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="settingsGeminiKeyInput" type="password" dir="ltr" placeholder="AIzaSy..."
             class="flex-1 bg-atelier-card border border-atelier-border focus:border-atelier-gold rounded-xl px-3.5 py-2 text-xs text-white outline-none" />
-          <button type="button" onclick="saveGeminiKeySetting()" class="px-4 py-2 rounded-xl gold-gradient text-black font-extrabold text-xs shrink-0">
+          <button type="button" onclick="saveApiKeyFromAnySource('settingsGeminiKeyInput')" class="px-4 py-2 rounded-xl gold-gradient text-black font-extrabold text-xs">
             حفظ المفتاح
           </button>
-          <button type="button" onclick="testGeminiApiConnection()" id="testGeminiKeyBtn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shrink-0">
-            اختبار الاتصال
-          </button>
         </div>
-        <p id="geminiKeyDiagnosticText" class="text-[11px] text-atelier-muted"></p>
+        <p id="settingsApiKeyHint" class="text-[11px] text-atelier-muted"></p>
       </div>
 
-      <!-- قسم 4: النسخ الاحتياطي اليدوي JSON -->
+      <!-- 4. النسخ الاحتياطي JSON -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-atelier-border">
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="exportJsonBackup()" class="px-3.5 py-2 rounded-xl bg-atelier-bg border border-atelier-border hover:border-atelier-gold text-xs font-bold text-atelier-cream">
@@ -947,7 +919,7 @@ function doPost(e) {
     </div>
   </div>
 
-  <!-- نافذة تأكيد مخصصة (بديل confirm) -->
+  <!-- نافذة تأكيد مخصصة -->
   <div id="customConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-3xl bg-atelier-card border border-atelier-gold/40 p-6 shadow-2xl text-center space-y-4">
       <h3 id="confirmModalTitle" class="text-lg font-extrabold text-white">تأكيد الإجراء</h3>
@@ -959,7 +931,7 @@ function doPost(e) {
     </div>
   </div>
 
-  <!-- حاوية الإشعارات العائمة (Toasts) -->
+  <!-- حاوية الإشعارات العائمة -->
   <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== المنطق البرمجي الكامل للتطبيق ==================== -->
@@ -968,14 +940,12 @@ function doPost(e) {
     const LOCAL_DEVICE_KEY = 'perfume_atelier_pro_v2_device';
     const DEDICATED_GEMINI_KEY_STORAGE = 'perfume_atelier_gemini_api_key';
 
-    // إعدادات الجهاز المحلي (رابط السكربت ومفتاح AI وحالة فتح القفل في الجلسة)
     let deviceConfig = {
       scriptUrl: '',
       geminiKey: '',
       sessionUnlocked: false,
     };
 
-    // الحالة المركزية للتطبيق (تتزامن بالكامل مع Google Drive و JSON بما فيها رمز القفل الموحد)
     let appState = {
       updatedAt: Date.now(),
       security: {
@@ -990,14 +960,13 @@ function doPost(e) {
     };
 
     let activeInventoryCategoryFilter = 'all';
-    let calculatorMode = 'perfume'; // 'perfume' | 'free'
+    let calculatorMode = 'perfume';
     let calcIngredients = [];
     let calcSidePackaging = [];
-    let saleModalMode = 'registered'; // 'registered' | 'instant'
+    let saleModalMode = 'registered';
     let instantSaleIngredients = [];
     let autoSyncTimeout = null;
 
-    // بيانات البداية الواقعية عند أول تشغيل فقط
     function buildStarterState() {
       const catOils = 'cat_oils';
       const catSolvents = 'cat_solvents';
@@ -1068,66 +1037,115 @@ function doPost(e) {
       };
     }
 
-    // ==================== تحميل وحفظ البيانات ====================
-    function sanitizeApiKey(rawKey) {
-      if (!rawKey || typeof rawKey !== 'string') return '';
-      return rawKey.replace(/[\s\u200B-\u200D\uFEFF]/g, '').trim();
+    // ==================== إدارة مفتاح Gemini API بشكل موثوق متعدد المصادر ====================
+    function sanitizeApiKey(raw) {
+      return String(raw || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '').trim();
     }
 
-    function getResolvedGeminiApiKey() {
-      const fromDevice = sanitizeApiKey(deviceConfig.geminiKey);
-      if (fromDevice) return fromDevice;
-
-      try {
-        const fromDedicated = sanitizeApiKey(localStorage.getItem(DEDICATED_GEMINI_KEY_STORAGE) || '');
-        if (fromDedicated) {
-          deviceConfig.geminiKey = fromDedicated;
-          return fromDedicated;
-        }
-      } catch (_) {}
-
-      try {
-        const rawLocalData = localStorage.getItem(LOCAL_DATA_KEY);
-        if (rawLocalData) {
-          const parsed = JSON.parse(rawLocalData);
-          const fromState = sanitizeApiKey(parsed?.geminiKey || parsed?.settings?.geminiKey || '');
-          if (fromState) {
-            deviceConfig.geminiKey = fromState;
-            return fromState;
-          }
-        }
-      } catch (_) {}
-
+    function getActiveGeminiKey() {
+      const candidates = [
+        deviceConfig.geminiKey,
+        localStorage.getItem(DEDICATED_GEMINI_KEY_STORAGE),
+      ];
+      for (const c of candidates) {
+        const clean = sanitizeApiKey(c);
+        if (clean) return clean;
+      }
       return '';
     }
 
-    function persistGeminiApiKey(rawKey) {
-      const cleanKey = sanitizeApiKey(rawKey);
-      deviceConfig.geminiKey = cleanKey;
+    function persistGeminiKey(rawKey) {
+      const clean = sanitizeApiKey(rawKey);
+      deviceConfig.geminiKey = clean;
       try {
-        if (cleanKey) {
-          localStorage.setItem(DEDICATED_GEMINI_KEY_STORAGE, cleanKey);
+        if (clean) {
+          localStorage.setItem(DEDICATED_GEMINI_KEY_STORAGE, clean);
         } else {
           localStorage.removeItem(DEDICATED_GEMINI_KEY_STORAGE);
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn('Storage write warning:', err);
+      }
       saveDeviceConfig();
-      return cleanKey;
+      refreshGeminiKeyIndicators();
+      return clean;
     }
 
-    function formatMaskedKey(key) {
-      if (!key) return '';
-      if (key.length <= 8) return '••••';
-      return `${key.slice(0, 6)}...${key.slice(-4)}`;
+    function saveApiKeyFromAnySource(inputId) {
+      const inputEl = document.getElementById(inputId);
+      const raw = inputEl ? inputEl.value : '';
+      const clean = persistGeminiKey(raw);
+
+      if (!clean) {
+        showToast('اكتب أو الصق مفتاح Gemini API أولاً (يبدأ بـ AIza...)', 'error');
+        return;
+      }
+
+      // مزامنة قيمة الحقلين في واجهة AI والإعدادات
+      const aiInput = document.getElementById('aiInlineKeyInput');
+      const setInput = document.getElementById('settingsGeminiKeyInput');
+      if (aiInput) aiInput.value = clean;
+      if (setInput) setInput.value = clean;
+
+      const masked = clean.length > 8 ? `${clean.slice(0, 6)}...${clean.slice(-4)}` : 'محفوظ';
+      showToast(`تم حفظ وتفعيل مفتاح API بنجاح (${masked}) ✅`, 'success');
     }
 
+    function refreshGeminiKeyIndicators() {
+      const key = getActiveGeminiKey();
+      const badgeAi = document.getElementById('aiKeyIndicatorBadge');
+      const badgeSet = document.getElementById('settingsApiKeyStatusBadge');
+      const hintSet = document.getElementById('settingsApiKeyHint');
+      const inlineBar = document.getElementById('aiInlineKeyBar');
+
+      if (key) {
+        const masked = key.length > 8 ? `${key.slice(0, 6)}...${key.slice(-4)}` : 'مفعل';
+        if (badgeAi) {
+          badgeAi.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300';
+          badgeAi.textContent = `مفتاح مفعّل (${masked})`;
+        }
+        if (badgeSet) {
+          badgeSet.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300';
+          badgeSet.textContent = `محفوظ (${masked})`;
+        }
+        if (hintSet) {
+          hintSet.textContent = `المفتاح جاهز للاستخدام مع موديل gemini-3.8-flash (${masked}).`;
+        }
+        if (inlineBar) {
+          inlineBar.classList.add('hidden');
+        }
+      } else {
+        if (badgeAi) {
+          badgeAi.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300';
+          badgeAi.textContent = 'لم يُضف مفتاح API';
+        }
+        if (badgeSet) {
+          badgeSet.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300';
+          badgeSet.textContent = 'غير محفوظ';
+        }
+        if (hintSet) {
+          hintSet.textContent = 'الصق مفتاح Gemini API الصحيح بدون مسافات واضغط "حفظ المفتاح".';
+        }
+        if (inlineBar) {
+          inlineBar.classList.remove('hidden');
+        }
+      }
+    }
+
+    // ==================== تحميل وحفظ البيانات ====================
     function loadAppFromStorage() {
       try {
         const savedDevice = localStorage.getItem(LOCAL_DEVICE_KEY);
         if (savedDevice) {
           deviceConfig = { ...deviceConfig, ...JSON.parse(savedDevice) };
         }
-        deviceConfig.geminiKey = getResolvedGeminiApiKey();
+        const dedicatedKey = sanitizeApiKey(localStorage.getItem(DEDICATED_GEMINI_KEY_STORAGE));
+        if (dedicatedKey && !deviceConfig.geminiKey) {
+          deviceConfig.geminiKey = dedicatedKey;
+        } else if (deviceConfig.geminiKey) {
+          deviceConfig.geminiKey = sanitizeApiKey(deviceConfig.geminiKey);
+          localStorage.setItem(DEDICATED_GEMINI_KEY_STORAGE, deviceConfig.geminiKey);
+        }
 
         const savedData = localStorage.getItem(LOCAL_DATA_KEY);
         if (savedData) {
@@ -1145,21 +1163,30 @@ function doPost(e) {
         console.error(err);
         appState = buildStarterState();
       }
+      refreshGeminiKeyIndicators();
     }
 
     function saveDeviceConfig() {
-      localStorage.setItem(LOCAL_DEVICE_KEY, JSON.stringify(deviceConfig));
+      try {
+        localStorage.setItem(LOCAL_DEVICE_KEY, JSON.stringify(deviceConfig));
+      } catch (err) {
+        console.warn('Device config save warning:', err);
+      }
     }
 
     function saveAppToStorage(triggerCloudSync = true) {
       appState.updatedAt = Date.now();
-      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(appState));
+      try {
+        localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('App state save warning:', err);
+      }
       if (triggerCloudSync && deviceConfig.scriptUrl) {
         scheduleAutoCloudSync();
       }
     }
 
-    // ==================== نظام القفل الموحد (Unified PIN Lock) ====================
+    // ==================== نظام القفل الموحد ====================
     function evaluatePinLockOnStartup() {
       const screen = document.getElementById('pinLockScreen');
       const skipBtn = document.getElementById('pinSkipFirstBtn');
@@ -1230,7 +1257,7 @@ function doPost(e) {
       );
     }
 
-    // ==================== المزامنة السحابية مع Google Drive (/exec) ====================
+    // ==================== المزامنة السحابية مع Google Drive ====================
     function updateSyncBadgeUI(state, label) {
       const dot = document.getElementById('syncDot');
       const text = document.getElementById('syncStatusText');
@@ -1310,7 +1337,6 @@ function doPost(e) {
           updateSyncBadgeUI('synced', 'متزامن مع Drive');
           if (notify) showToast('تم تحديث البيانات من Google Drive بنجاح ✅', 'success');
         } else {
-          // الملف فارغ على Drive، نرفع البيانات الحالية إليه
           await pushStateToDrive(notify);
         }
       } catch (err) {
@@ -1349,7 +1375,10 @@ function doPost(e) {
       if (tabId === 'calculator') initCalculatorUI();
       if (tabId === 'formulas') renderFormulas();
       if (tabId === 'sales') renderSales();
-      if (tabId === 'ai') renderAiChatHistory();
+      if (tabId === 'ai') {
+        refreshGeminiKeyIndicators();
+        renderAiChatHistory();
+      }
     }
 
     // ==================== أدوات مساعدة للتنسيق ====================
@@ -1366,7 +1395,7 @@ function doPost(e) {
       return appState.categories.find((c) => c.id === catId) || { id: catId, name: 'عام', role: 'ingredient' };
     }
 
-    // ==================== 1. لوحة التحكم (Dashboard) ====================
+    // ==================== 1. لوحة التحكم ====================
     function renderDashboard() {
       let remainingValue = 0;
       let usedValue = 0;
@@ -1413,31 +1442,28 @@ function doPost(e) {
       document.getElementById('kpiNetProfit').textContent = fmtMoney(totalProfit);
       document.getElementById('kpiProfitMarginBadge').textContent = `هامش ${marginPct}%`;
 
-      // توزيع الأقسام
       const catContainer = document.getElementById('dashboardCategoriesBreakdown');
       const catEntries = Object.values(catTotals);
-      if (catEntries.length === 0) {
-        catContainer.innerHTML = '<p class="text-xs text-atelier-muted">لا توجد أقسام مسجلة بعد.</p>';
-      } else {
-        catContainer.innerHTML = catEntries
-          .map((c) => {
-            const pct = remainingValue > 0 ? Math.min(100, Math.round((c.value / remainingValue) * 100)) : 0;
-            return `
-              <div class="space-y-1">
-                <div class="flex justify-between text-xs font-bold">
-                  <span class="text-atelier-cream">${c.name} <span class="text-atelier-muted">(${c.count})</span></span>
-                  <span class="text-atelier-goldLight">${fmtMoney(c.value)} (${pct}%)</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-atelier-bg overflow-hidden">
-                  <div class="h-full gold-gradient rounded-full" style="width: ${pct}%"></div>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
+      catContainer.innerHTML =
+        catEntries.length === 0
+          ? '<p class="text-xs text-atelier-muted">لا توجد أقسام مسجلة بعد.</p>'
+          : catEntries
+              .map((c) => {
+                const pct = remainingValue > 0 ? Math.min(100, Math.round((c.value / remainingValue) * 100)) : 0;
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span class="text-atelier-cream">${c.name} <span class="text-atelier-muted">(${c.count})</span></span>
+                      <span class="text-atelier-goldLight">${fmtMoney(c.value)} (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-atelier-bg overflow-hidden">
+                      <div class="h-full gold-gradient rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
 
-      // نواقص المخزون
       document.getElementById('lowStockBadge').textContent = lowItems.length;
       const lowList = document.getElementById('dashboardLowStockList');
       if (lowItems.length === 0) {
@@ -1461,7 +1487,7 @@ function doPost(e) {
       }
     }
 
-    // ==================== 2. إدارة المخزون والأقسام الديناميكية ====================
+    // ==================== 2. المخزون والأقسام الديناميكية ====================
     function renderInventoryCategoryTabs() {
       const tabsEl = document.getElementById('inventoryCategoryTabs');
       const allBtnClass =
@@ -1584,7 +1610,6 @@ function doPost(e) {
         .join('');
     }
 
-    // نافذة إضافة/تعديل صنف
     function openItemModal(editId = null) {
       const catSel = document.getElementById('itemCategorySelect');
       catSel.innerHTML = appState.categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
@@ -1706,7 +1731,6 @@ function doPost(e) {
       });
     }
 
-    // إعادة التعبئة
     function openRestockModal(id) {
       const item = appState.inventory.find((i) => i.id === id);
       if (!item) return;
@@ -1740,7 +1764,6 @@ function doPost(e) {
       closeRestockModal();
     }
 
-    // إدارة الأقسام المخصصة
     function openCategoriesModal() {
       renderCategoriesManageList();
       document.getElementById('categoriesModal').classList.remove('hidden');
@@ -1750,7 +1773,6 @@ function doPost(e) {
     function closeCategoriesModal() {
       document.getElementById('categoriesModal').classList.add('hidden');
       document.getElementById('categoriesModal').classList.remove('flex');
-      // تحديث قائمة الأقسام في نافذة الصنف إن كانت مفتوحة
       const catSel = document.getElementById('itemCategorySelect');
       if (catSel) {
         catSel.innerHTML = appState.categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
@@ -1767,6 +1789,14 @@ function doPost(e) {
       };
       container.innerHTML = appState.categories
         .map((c) => {
+          if (c._editing) {
+            return `
+              <div class="flex items-center gap-2 p-2.5 rounded-xl bg-atelier-bg border border-atelier-gold">
+                <input id="editCatInput_${c.id}" type="text" value="${c.name}" class="flex-1 bg-atelier-card border border-atelier-border rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                <button type="button" onclick="confirmRenameCategory('${c.id}')" class="px-3 py-1.5 rounded-lg gold-gradient text-black font-extrabold text-xs">حفظ</button>
+              </div>
+            `;
+          }
           const itemsCount = appState.inventory.filter((i) => i.categoryId === c.id).length;
           return `
             <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-atelier-bg border border-atelier-border">
@@ -1807,26 +1837,8 @@ function doPost(e) {
     function renameCustomCategory(catId) {
       const cat = appState.categories.find((c) => c.id === catId);
       if (!cat) return;
-      const container = document.getElementById('categoriesManageList');
-      // استبدال مؤقت بحقل تعديل مباشر داخل القائمة بدون prompt()
       cat._editing = true;
-      container.innerHTML = appState.categories
-        .map((c) => {
-          if (c._editing) {
-            return `
-              <div class="flex items-center gap-2 p-2.5 rounded-xl bg-atelier-bg border border-atelier-gold">
-                <input id="editCatInput_${c.id}" type="text" value="${c.name}" class="flex-1 bg-atelier-card border border-atelier-border rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
-                <button type="button" onclick="confirmRenameCategory('${c.id}')" class="px-3 py-1.5 rounded-lg gold-gradient text-black font-extrabold text-xs">حفظ</button>
-              </div>
-            `;
-          }
-          return `
-            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-atelier-bg border border-atelier-border">
-              <div class="text-xs font-extrabold text-white">${c.name}</div>
-            </div>
-          `;
-        })
-        .join('');
+      renderCategoriesManageList();
     }
 
     function confirmRenameCategory(catId) {
@@ -1887,7 +1899,6 @@ function doPost(e) {
     }
 
     function initCalculatorUI() {
-      // تعبئة قائمة العبوات (الأساسية)
       const containerSel = document.getElementById('calcContainerSelect');
       const currentContainer = containerSel.value;
       const containerItems = appState.inventory.filter((i) => getCategoryById(i.categoryId).role === 'container');
@@ -1908,7 +1919,6 @@ function doPost(e) {
         containerSel.value = containerItems[0].id;
       }
 
-      // تعبئة قائمة المذيبات / الكحول
       const solvSel = document.getElementById('calcSolventSelect');
       const currentSolv = solvSel.value;
       const solventItems = appState.inventory.filter((i) => getCategoryById(i.categoryId).role === 'solvent');
@@ -2007,7 +2017,6 @@ function doPost(e) {
         .join('');
     }
 
-    // التغليف الجانبي في الحاسبة
     function addCalculatorSidePackagingRow() {
       const pkgItems = appState.inventory.filter((i) => getCategoryById(i.categoryId).role === 'packaging');
       const defaultPkg = pkgItems[0] || appState.inventory[0];
@@ -2066,7 +2075,6 @@ function doPost(e) {
         .join('');
     }
 
-    // الحساب الفوري للتركيبة
     function computeCurrentCalculatorResult() {
       const volume = parseFloat(document.getElementById('calcVolumeInput').value) || 0;
       const batchCount = Math.max(1, parseInt(document.getElementById('calcBatchCount').value) || 1);
@@ -2074,7 +2082,7 @@ function doPost(e) {
       const solventId = document.getElementById('calcSolventSelect').value;
       const sellingPrice = parseFloat(document.getElementById('calcSellingPriceInput').value) || 0;
 
-      const deductions = {}; // itemId -> amount per single unit
+      const deductions = {};
       const breakdownLines = [];
       let unitCost = 0;
       let totalWeightOrVol = 0;
@@ -2084,13 +2092,8 @@ function doPost(e) {
         const item = appState.inventory.find((i) => i.id === row.itemId);
         if (!item || row.value <= 0) return;
 
-        let amount = 0;
-        if (calculatorMode === 'perfume') {
-          totalIngredientPct += row.value;
-          amount = (volume * row.value) / 100;
-        } else {
-          amount = row.value;
-        }
+        const amount = calculatorMode === 'perfume' ? (volume * row.value) / 100 : row.value;
+        if (calculatorMode === 'perfume') totalIngredientPct += row.value;
 
         const cost = amount * Number(item.unitPrice);
         unitCost += cost;
@@ -2104,7 +2107,6 @@ function doPost(e) {
         });
       });
 
-      // في وضع العطور: حساب المذيب المكمل
       let solventPct = 0;
       let solventAmount = 0;
       if (calculatorMode === 'perfume') {
@@ -2124,7 +2126,6 @@ function doPost(e) {
         }
       }
 
-      // العبوة الرئيسية
       if (containerId) {
         const contItem = appState.inventory.find((i) => i.id === containerId);
         if (contItem) {
@@ -2139,7 +2140,6 @@ function doPost(e) {
         }
       }
 
-      // التغليف الجانبي
       calcSidePackaging.forEach((pkg) => {
         const pkgItem = appState.inventory.find((i) => i.id === pkg.itemId);
         if (!pkgItem || pkg.qty <= 0) return;
@@ -2153,7 +2153,6 @@ function doPost(e) {
         });
       });
 
-      // فحص توفر المخزون للدفعة بالكامل
       const shortages = [];
       Object.entries(deductions).forEach(([itemId, perUnitAmt]) => {
         const item = appState.inventory.find((i) => i.id === itemId);
@@ -2307,7 +2306,7 @@ function doPost(e) {
       );
     }
 
-    // ==================== 4. دفتر التركيبات (Saved Formulas) ====================
+    // ==================== 4. دفتر التركيبات ====================
     function calculateFormulaMetrics(formula) {
       let cost = 0;
       const lines = [];
@@ -2448,7 +2447,6 @@ function doPost(e) {
       switchSaleModalMode('registered');
       const sel = document.getElementById('saleFormulaSelect');
       if (appState.formulas.length === 0) {
-        // لو مفيش تركيبات محفوظة نفتح البيع الفوري تلقائياً
         openInstantSaleModal();
         showToast('لا توجد تركيبات محفوظة بعد — تم فتح البيع الفوري المخصص', 'info');
         return;
@@ -2567,7 +2565,6 @@ function doPost(e) {
         if (f) {
           const m = calculateFormulaMetrics(f);
           unitCost = m.cost;
-          // تحديث السعر الافتراضي عند تغيير التركيبة
           const priceInput = document.getElementById('saleUnitPriceInput');
           if (!priceInput.dataset.manualEdited) {
             priceInput.value = f.sellingPrice || 250;
@@ -2638,7 +2635,6 @@ function doPost(e) {
           }
         });
 
-        // خيار حفظها كتركيبة دائمة
         if (document.getElementById('instantSaleSaveToFormulas').checked) {
           appState.formulas.unshift({
             id: 'frm_' + Date.now(),
@@ -2655,7 +2651,6 @@ function doPost(e) {
         }
       }
 
-      // خصم الكميات من المخزون
       Object.entries(deductions).forEach(([itemId, perUnitAmt]) => {
         const item = appState.inventory.find((i) => i.id === itemId);
         if (item) {
@@ -2798,11 +2793,86 @@ ${frmLines.join('\n') || 'لا يوجد تركيبات'}
       renderAiChatHistory();
     }
 
+    async function callGeminiWithFallback(apiKey, payload, preferredModel = 'gemini-3.8-flash') {
+      const modelsToTry = preferredModel === 'gemini-3.8-flash'
+        ? ['gemini-3.8-flash', 'gemini-2.5-flash']
+        : [preferredModel, 'gemini-3.8-flash', 'gemini-2.5-flash'];
+
+      let lastErrMsg = '';
+      for (const modelName of modelsToTry) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            return { ok: true, data, modelUsed: modelName };
+          }
+          lastErrMsg = data?.error?.message || `خطأ من خادم Gemini (${res.status})`;
+          const lower = String(lastErrMsg).toLowerCase();
+          const shouldFallback =
+            lower.includes('no longer available') ||
+            lower.includes('not found') ||
+            lower.includes('deprecated') ||
+            lower.includes('model');
+          if (!shouldFallback) {
+            return { ok: false, error: lastErrMsg, modelUsed: modelName };
+          }
+        } catch (netErr) {
+          lastErrMsg = netErr?.message || 'تعذر الاتصال بالشبكة';
+        }
+      }
+      return { ok: false, error: lastErrMsg || 'تعذر الاتصال بنماذج Gemini', modelUsed: modelsToTry[0] };
+    }
+
+    async function testGeminiConnectionFromSettings() {
+      const inputEl = document.getElementById('settingsGeminiKeyInput');
+      const rawKey = inputEl ? inputEl.value : '';
+      const apiKey = persistGeminiKey(rawKey) || getActiveGeminiKey();
+      const statusEl = document.getElementById('settingsApiKeyHint');
+
+      if (!apiKey) {
+        if (statusEl) statusEl.textContent = '❌ أدخل مفتاح Gemini API أولاً ثم اضغط حفظ أو اختبار الاتصال.';
+        showToast('أدخل مفتاح Gemini API أولاً', 'error');
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = '⏳ جاري اختبار الاتصال بـ gemini-3.8-flash...';
+
+      const result = await callGeminiWithFallback(
+        apiKey,
+        {
+          contents: [{ role: 'user', parts: [{ text: 'رد بكلمة واحدة فقط: متصل' }] }],
+        },
+        'gemini-3.8-flash'
+      );
+
+      if (result.ok) {
+        const reply = result.data?.candidates?.[0]?.content?.parts?.[0]?.text || 'تم الاتصال';
+        if (statusEl) statusEl.textContent = `✅ نجح الاختبار عبر ${result.modelUsed}: ${reply.trim()}`;
+        showToast(`نجح الاتصال بـ ${result.modelUsed} ✅`, 'success');
+      } else {
+        if (statusEl) statusEl.textContent = `❌ فشل الاختبار: ${result.error}`;
+        showToast('فشل اختبار الاتصال بـ Gemini API', 'error');
+      }
+    }
+
     async function handleAiChatSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('aiChatInput');
       const question = input.value.trim();
       if (!question) return;
+
+      const apiKey = getActiveGeminiKey();
+      if (!apiKey) {
+        refreshGeminiKeyIndicators();
+        showToast('لم يتم العثور على مفتاح Gemini API محفوظ؛ الصقه في خانة المفتاح واضغط "حفظ وتفعيل المفتاح"', 'error');
+        document.getElementById('aiInlineKeyInput')?.focus();
+        return;
+      }
 
       input.value = '';
       appState.aiHistory.push({ role: 'user', text: question });
@@ -2811,25 +2881,6 @@ ${frmLines.join('\n') || 'لا يوجد تركيبات'}
       const sendBtn = document.getElementById('aiSendBtn');
       sendBtn.disabled = true;
       sendBtn.textContent = '...';
-
-      const activeApiKey = getResolvedGeminiApiKey();
-
-      // إذا لم يكن هناك مفتاح محفوظ إطلاقاً، نوضح للمستخدم كيفية حفظه في الإعدادات
-      if (!activeApiKey) {
-        const missingKeyReply = `⚠️ **مفيش مفتاح Gemini API محفوظ حالياً.**
-عشان أقدر أرد عليك في أي استشارة مفتوحة أو تحليل عميق أو اقتراح تركيبات من مخزونك:
-1. اضغط على **الإعدادات والربط** من الأعلى (أو زر **🔑 مفتاح API**).
-2. الصق مفتاح **Gemini API** (الذي يبدأ بـ \`AIza\`) في خانة **مفتاح الذكاء الاصطناعي** واضغط **حفظ المفتاح**.
-3. يمكنك أيضاً الضغط على **اختبار الاتصال** للتأكد من جاهزية المفتاح ثم أعد إرسال سؤالك.
-
-${buildSmartFallbackReply(question)}`;
-        appState.aiHistory.push({ role: 'assistant', text: missingKeyReply });
-        saveAppToStorage(false);
-        renderAiChatHistory();
-        sendBtn.disabled = false;
-        sendBtn.textContent = 'إرسال';
-        return;
-      }
 
       try {
         const systemInstruction = `أنت خبير تركيب عطور ومستحضرات عناية طبيعية (مثل مزيلات العرق) ومستشار مالي وتجاري ذكي باللهجة المصرية الودودة والواضحة.
@@ -2843,37 +2894,31 @@ ${buildFullAtelierContextForAI()}`;
           parts: [{ text: m.text }],
         }));
 
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeApiKey)}`,
+        const result = await callGeminiWithFallback(
+          apiKey,
           {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents: recentTurns,
-            }),
-          }
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: recentTurns,
+          },
+          'gemini-3.8-flash'
         );
 
-        const data = await res.json();
-
-        if (!res.ok) {
-          const apiErrMsg = data?.error?.message || `رمز استجابة غير ناجح (${res.status})`;
+        if (!result.ok) {
           appState.aiHistory.push({
             role: 'assistant',
-            text: `❌ **رفض خادم Gemini الطلب (${res.status}):**\n${apiErrMsg}\n\nتأكد من صلاحية المفتاح (${formatMaskedKey(activeApiKey)}) أو رصيد/حدود الاستخدام (Quota) في Google AI Studio.`,
+            text: `⚠️ **تعذر إتمام الطلب من Gemini API:**\n${result.error}\n\nتأكد أن المفتاح صحيح ومفعّل له Gemini API في Google AI Studio.`,
           });
         } else {
           const replyText =
-            data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-            'تم استلام استجابة فارغة من Gemini، حاول إعادة صياغة السؤال.';
+            result.data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+            'لم يُرجع النموذج نصاً في هذه المحاولة، حاول إعادة صياغة السؤال.';
           appState.aiHistory.push({ role: 'assistant', text: replyText });
         }
       } catch (err) {
         console.error(err);
         appState.aiHistory.push({
           role: 'assistant',
-          text: '❌ حدث خطأ في الاتصال بشبكة الإنترنت أو أثناء الوصول إلى خادم Gemini API. حاول مرة أخرى بعد التحقق من الاتصال.',
+          text: `⚠️ **خطأ في الاتصال بالشبكة:**\n${err?.message || 'تعذر الوصول إلى خادم Gemini'}`,
         });
       }
 
@@ -2883,43 +2928,14 @@ ${buildFullAtelierContextForAI()}`;
       sendBtn.textContent = 'إرسال';
     }
 
-    function buildSmartFallbackReply(q) {
-      const remTotal = appState.inventory.reduce((s, i) => s + Math.max(0, i.initialQty - i.usedQty) * i.unitPrice, 0);
-      const low = appState.inventory.filter((i) => Math.max(0, i.initialQty - i.usedQty) <= i.lowThreshold);
-      return `📊 **تحليل سريع من بياناتك الحالية:**
-• لديك حالياً **${appState.inventory.length} صنف** في المخزون بقيمة متبقية **${fmtMoney(remTotal)}**.
-• عدد التركيبات المحفوظة: **${appState.formulas.length}** | عمليات البيع: **${appState.sales.length}**.
-${low.length > 0 ? `• ⚠️ **نواقص تحتاج تعبئة:** ${low.map((i) => i.name).join('، ')}.` : '• ✅ لا توجد نواقص حرجة في المخزون حالياً.'}
-
-💡 *للحصول على محادثة ذكية مفتوحة بالكامل واقتراحات تركيبات مخصصة لأي سؤال، أضف مفتاح **Gemini API Key** مجاناً من زر "🔑 مفتاح API" بالأعلى.*`;
-    }
-
     // ==================== 7. الإعدادات والمزامنة وقفل PIN الموحد ====================
-    function refreshGeminiKeyStatusUI() {
-      const key = getResolvedGeminiApiKey();
-      const statusBadge = document.getElementById('settingsGeminiKeyStatus');
-      const diagText = document.getElementById('geminiKeyDiagnosticText');
-      if (!statusBadge || !diagText) return;
-
-      if (key) {
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300';
-        statusBadge.textContent = `محفوظ (${formatMaskedKey(key)})`;
-        diagText.className = 'text-[11px] text-emerald-300';
-        diagText.textContent = `المفتاح جاهز ومُنظّف (${key.length} حرف). اضغط "اختبار الاتصال" للتحقق من استجابة Google.`;
-      } else {
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300';
-        statusBadge.textContent = 'غير محفوظ';
-        diagText.className = 'text-[11px] text-atelier-muted';
-        diagText.textContent = 'لم يتم حفظ مفتاح Gemini API بعد.';
-      }
-    }
-
     function openSettingsModal() {
+      const currentKey = getActiveGeminiKey();
       document.getElementById('settingsScriptUrlInput').value = deviceConfig.scriptUrl || '';
-      document.getElementById('settingsGeminiKeyInput').value = getResolvedGeminiApiKey();
+      document.getElementById('settingsGeminiKeyInput').value = currentKey;
       document.getElementById('settingsNewPinInput').value = '';
       updateSettingsPinBadge();
-      refreshGeminiKeyStatusUI();
+      refreshGeminiKeyIndicators();
 
       document.getElementById('settingsModal').classList.remove('hidden');
       document.getElementById('settingsModal').classList.add('flex');
@@ -2990,70 +3006,6 @@ ${low.length > 0 ? `• ⚠️ **نواقص تحتاج تعبئة:** ${low.map((
       saveAppToStorage(true);
       updateSettingsPinBadge();
       showToast('تم إلغاء رمز القفل الموحد في كل الأجهزة', 'info');
-    }
-
-    function saveGeminiKeySetting() {
-      const rawVal = document.getElementById('settingsGeminiKeyInput').value;
-      const cleanKey = persistGeminiApiKey(rawVal);
-      document.getElementById('settingsGeminiKeyInput').value = cleanKey;
-      refreshGeminiKeyStatusUI();
-
-      if (!cleanKey) {
-        showToast('تم مسح مفتاح Gemini API', 'info');
-        return;
-      }
-      showToast(`تم حفظ مفتاح Gemini API بنجاح (${formatMaskedKey(cleanKey)}) 🤖`, 'success');
-    }
-
-    async function testGeminiApiConnection() {
-      const inputVal = document.getElementById('settingsGeminiKeyInput').value;
-      const keyToTest = persistGeminiApiKey(inputVal) || getResolvedGeminiApiKey();
-      document.getElementById('settingsGeminiKeyInput').value = keyToTest;
-      refreshGeminiKeyStatusUI();
-
-      if (!keyToTest) {
-        showToast('أدخل مفتاح Gemini API أولاً لاختباره', 'error');
-        return;
-      }
-
-      const btn = document.getElementById('testGeminiKeyBtn');
-      const diagText = document.getElementById('geminiKeyDiagnosticText');
-      const prevLabel = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'جاري الاختبار...';
-      diagText.className = 'text-[11px] text-sky-300';
-      diagText.textContent = 'جاري إرسال طلب اختبار سريع إلى Gemini API...';
-
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyToTest)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: 'قل كلمة: متصل بنجاح' }] }],
-            }),
-          }
-        );
-        const data = await res.json();
-        if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-          diagText.className = 'text-[11px] text-emerald-400 font-bold';
-          diagText.textContent = `✅ اتصال ناجح! رد Gemini: ${data.candidates[0].content.parts[0].text.trim()}`;
-          showToast('تم التحقق من مفتاح Gemini API بنجاح ✅', 'success');
-        } else {
-          const errDetail = data?.error?.message || `خطأ HTTP ${res.status}`;
-          diagText.className = 'text-[11px] text-red-400 font-bold';
-          diagText.textContent = `❌ فشل الاختبار: ${errDetail}`;
-          showToast('فشل التحقق من مفتاح Gemini API', 'error');
-        }
-      } catch (err) {
-        diagText.className = 'text-[11px] text-red-400 font-bold';
-        diagText.textContent = '❌ تعذر الوصول إلى خادم Gemini API، تحقق من الإنترنت أو إعدادات الشبكة.';
-        showToast('خطأ في الاتصال بالشبكة', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = prevLabel;
-      }
     }
 
     function exportJsonBackup() {
@@ -3155,14 +3107,13 @@ ${low.length > 0 ? `• ⚠️ **نواقص تحتاج تعبئة:** ${low.map((
       renderFormulas();
       renderSales();
       renderAiChatHistory();
+      refreshGeminiKeyIndicators();
     }
 
-    // دعم الضغط على Enter في شاشة القفل
     document.getElementById('pinInputField')?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') verifyPinAttempt();
     });
 
-    // ==================== بدء تشغيل التطبيق ====================
     window.onload = async function () {
       loadAppFromStorage();
       evaluatePinLockOnStartup();
